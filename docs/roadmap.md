@@ -1,0 +1,35 @@
+# Roadmap
+
+One row is one Spec Kit feature. Do them in this order. Each feature replaces one or two empty nodes in the graph, so the app runs after every feature.
+
+A feature is done when its check passes, not when code exists.
+
+Status values: not started, in progress, done.
+
+| # | Feature | Nodes | Node file | Done when | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Project base and graph skeleton | all nodes as empty functions | `nodes/01-project-base.md` | `docker compose up` starts the app and the database. `GET /healthz` is OK. The refund message returns a fixed reply through the full graph. Tests pass. | not started |
+| 2 | Gateway | Gateway | `nodes/02-gateway.md` | A valid token gives a user id. A bad token gets 401. The 21st request in a minute gets 429. | not started |
+| 3 | Check input | Check input | `nodes/03-check-input.md` | A card number is masked before anything is stored. "Ignore your rules" is blocked with a plain message. | not started |
+| 4 | Context builder | Context builder | `nodes/04-context-builder.md` | For `cus_8812` the context holds the system prompt, recent history and only the tools that role may use. | not started |
+| 5 | Model gateway | Model gateway, LLM | `nodes/05-model-gateway.md` | The fake provider returns scripted text. Changing `LLM_PROVIDER` switches the provider with no code change. A failing model falls back to the second one. | not started |
+| 6 | Planner | Planner, Check plan | `nodes/06-planner.md` | The refund message gives a saved 3 step plan. A plan with a disallowed tool is rejected and sent back once. | not started |
+| 7 | Executor | Executor | `nodes/07-executor.md` | The plan runs one step at a time with a fake tool. Each step status is saved. | not started |
+| 8 | Permission and Denied | Check permission, Denied, Say no and log it | `nodes/08-permission-denied.md` | INV-1043 is allowed. INV-2000 is denied: stop, audit entry, plain message, model told only "denied". | not started |
+| 9 | Tools | Run tool, Check tool result | `nodes/09-tools.md` | `get_payment_attempts` returns two payments for INV-1043. A slow tool times out. A hidden instruction in a result is removed and logged. | not started |
+| 10 | Compare to plan | Compare to plan | `nodes/10-compare-to-plan.md` | The planned call and the real call are both logged. A mismatch goes to the failure path. | not started |
+| 11 | Approval and write once | Human approval, Recheck then write once | `nodes/11-approval-write-once.md` | `propose_refund` pauses. After a server restart, approving continues the run. The refund is written once even if approval is sent twice. | not started |
+| 12 | Failures and replan | Sort the failure, Replan | `nodes/12-failures-replan.md` | A timeout retries twice. A wrong approach replans at most 3 times. A missing detail asks the user. | not started |
+| 13 | Stop and hand over | Stop and hand over | `nodes/13-stop-hand-over.md` | After 3 failed replans the user gets a clear summary and a human gets the full trace. | not started |
+| 14 | Output and reply | Check output, Reply to user | `nodes/14-output-reply.md` | "Your refund is complete" while the refund is pending is blocked. Money answers are sent whole. Normal chat streams in chunks. | not started |
+| 15 | Tracing, audit and cost | Tracing, audit log, cost tracking, golden set | `nodes/15-tracing-audit-cost.md` | One trace per request. Every denial and approval is in the audit log. Cost per request is stored. A thumbs down saves the case to the golden set. | not started |
+| 16 | Search and memory | Search index, Ingestion, History, memory, files | `nodes/16-search-memory.md` | Later. Planned once features 1 to 15 are done. | not started |
+
+## Database tables, and when each arrives
+
+* Feature 1: `threads`, `messages`, `runs`
+* Feature 6: `plans`, `plan_steps`
+* Feature 8: `audit_log`
+* Feature 9: `tool_calls`
+* Feature 11: `approvals`
+* Feature 15: `usage_events`, `golden_cases`
