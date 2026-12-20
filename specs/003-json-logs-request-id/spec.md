@@ -61,6 +61,7 @@ A caller (a person or another system) can see which log line belongs to their re
 - **FR-009**: One test MUST confirm the id behavior: a supplied `X-Request-ID` is echoed back and matches the log line; an omitted one still produces a response header and log line that agree with each other.
 - **FR-010**: The app MUST NOT gain a database, Docker setup, login, data models, or any new route as part of this feature.
 - **FR-011**: A supplied `X-Request-ID` is reused only if it is at most 64 characters long and holds only letters, digits, dashes and underscores. Any other value is treated like a missing header: the app generates a new id. This keeps long or sensitive text sent by a caller out of the logs.
+- **FR-012**: Calling the startup logging setup more than once MUST NOT duplicate log output: each event is written as one line.
 
 ## Success Criteria *(mandatory)*
 
