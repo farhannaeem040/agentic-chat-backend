@@ -6,10 +6,11 @@
 Build the foundation in five tiny slices. After each slice the app still runs, so you can read and understand it before the next one. At the end, a request goes in and a fixed reply comes out through the whole graph. Every later feature replaces one empty node.
 
 ## Slice 1a: Run a web app
-* Create `backend/` with the dependency list, `app/main.py` and one route file `app/api/health.py`.
+* Create `backend/` as a uv project (`pyproject.toml`), with `app/main.py` and one route file `app/api/health.py`.
 * `GET /healthz` returns `{"status": "ok"}`.
 * One test calls it.
-* Run command (from `backend/`): `uvicorn app.main:app --reload`, then open `http://localhost:8000/healthz`.
+* Run command (from `backend/`): `uv run uvicorn app.main:app --reload`, then open `http://localhost:8000/healthz`.
+* Test command: `uv run pytest`.
 
 ## Slice 1b: Config and logging
 * BASE-1: Configuration comes from environment variables, kept in a local `.env`.
