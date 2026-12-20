@@ -18,7 +18,7 @@ the JSON-log-shape work (spec User Story 1); `[US2]` marks the request-id work (
 
 ## Tasks
 
-- [ ] T001 [US1] Change `backend/app/core/logging.py`: add a `JsonFormatter(logging.Formatter)`
+- [X] T001 [US1] Change `backend/app/core/logging.py`: add a `JsonFormatter(logging.Formatter)`
   class whose `format()` returns `json.dumps({"time": ..., "level": record.levelname, "message":
   record.getMessage(), "request_id": getattr(record, "request_id", "")})`, with `time` as
   `datetime.fromtimestamp(record.created, tz=timezone.utc).isoformat()` (e.g.
@@ -31,7 +31,7 @@ the JSON-log-shape work (spec User Story 1); `[US2]` marks the request-id work (
   `extra={"request_id": request_id}`.
   **Check**: from `backend/`, `uv run python -c "from app.core.logging import JsonFormatter, setup_logging, log_request; print('ok')"` prints `ok` with no error.
 
-- [ ] T002 [US2] Change `backend/app/main.py`: add `import re` and `import uuid`. In the existing
+- [X] T002 [US2] Change `backend/app/main.py`: add `import re` and `import uuid`. In the existing
   `log_each_request` middleware, before calling `call_next`, read
   `incoming = request.headers.get("X-Request-ID")`; if `incoming` is not `None` and
   `re.fullmatch(r"[A-Za-z0-9_-]{1,64}", incoming)` matches, set `request_id = incoming` (e.g.
@@ -41,7 +41,7 @@ the JSON-log-shape work (spec User Story 1); `[US2]` marks the request-id work (
   `log_request(request.method, request.url.path, response.status_code, request_id)`.
   **Check**: from `backend/`, with `APP_ENV` set, `uv run python -c "from app.main import app; print('ok')"` prints `ok` with no error.
 
-- [ ] T003 [US1] Extend `backend/tests/test_logging.py`: add
+- [X] T003 [US1] Extend `backend/tests/test_logging.py`: add
   `test_log_line_is_valid_json_with_required_fields` — using `caplog`, set
   `caplog.handler.setFormatter(JsonFormatter())`, call `setup_logging()`, then for the captured
   startup line call `json.loads()` on it and assert the parsed object has `time`, `level`,
@@ -50,7 +50,7 @@ the JSON-log-shape work (spec User Story 1); `[US2]` marks the request-id work (
   exactly one matching line appears in `caplog.text` (not two), proving no second handler was added.
   **Check**: from `backend/`, `uv run pytest tests/test_logging.py -v` shows all tests passing.
 
-- [ ] T004 [US2] Create `backend/tests/test_request_id.py`: using `TestClient(app)` and `caplog`
+- [X] T004 [US2] Create `backend/tests/test_request_id.py`: using `TestClient(app)` and `caplog`
   (with `caplog.handler.setFormatter(JsonFormatter())`), write one test with three parts: (1) call
   `/healthz` with header `X-Request-ID: my-own-id-123` and assert the response header
   `X-Request-ID` equals `"my-own-id-123"` and the matching parsed log line's `request_id` also
@@ -60,14 +60,14 @@ the JSON-log-shape work (spec User Story 1); `[US2]` marks the request-id work (
   response header is **not** that 100-character value (it was replaced per FR-011).
   **Check**: from `backend/`, `uv run pytest tests/test_request_id.py -v` shows the test passing.
 
-- [ ] T005 Run the full suite and the app manually. **Check**: from `backend/`, `uv run pytest -v`
+- [X] T005 Run the full suite and the app manually. **Check**: from `backend/`, `uv run pytest -v`
   shows every test passing (feature 1a's, 1b's, and this feature's). Then, with `APP_ENV` set,
   `uv run uvicorn app.main:app --reload`, and in another terminal
   `curl.exe -s -i http://localhost:8000/healthz`: confirm the console printed one JSON log line
   for that request and the response carries an `X-Request-ID` header matching that line's
   `request_id`. Stop the app afterward.
 
-- [ ] T006 Update `docs/status.md` (describe what 1b2 added) and mark the `1b2` row in
+- [X] T006 Update `docs/status.md` (describe what 1b2 added) and mark the `1b2` row in
   `docs/roadmap.md` as done. **Check**: `git diff docs/status.md docs/roadmap.md` shows the
   intended text.
 

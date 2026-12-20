@@ -11,10 +11,15 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
   environment or `backend/.env`; a missing `APP_ENV` stops the app at startup and names it.
   `app/core/logging.py` writes a startup line and one line per request, through the one helper
   that can never be given message text, a prompt, or a tool argument.
-* Next: 1b2 (JSON logs and request id), then 1c1 to 1c4 for the database (see `roadmap.md`).
+* Feature 1b2, JSON logs and request id, is done. Every line `app/core/logging.py` writes is one
+  line of JSON (`time`, `level`, `message`, `request_id`), through the same one helper as 1b. The
+  middleware in `app/main.py` reads `X-Request-ID` from the request, reuses it only if it is at
+  most 64 characters of letters/digits/dash/underscore, otherwise generates a `uuid4`; the response
+  always carries that id back, and it matches the `request_id` in that request's log line.
+* Next: 1b3 (daily log file), then 1c1 to 1c4 for the database (see `roadmap.md`).
 
 ## Next step
-1. Start feature 1b2 with `/speckit-specify`.
+1. Start feature 1b3, Daily log file, with `/speckit-specify`.
 
 ## Open questions
 * Compare to plan: should it run before the tool runs (stops a wrong call) or after (as the picture

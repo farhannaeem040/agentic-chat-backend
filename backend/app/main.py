@@ -1,7 +1,12 @@
+import re  # re = used to check an incoming X-Request-ID against FR-011's allowed shape
+import uuid  # uuid = used to generate a new request id, e.g. uuid.uuid4()
 from fastapi import FastAPI, Request  # Request = the incoming HTTP request, e.g. GET /healthz
 from app.api.health import router as health_router  # health_router = the GET /healthz route
 from app.core.config import Settings  # Settings = reads APP_ENV; missing APP_ENV stops the app here
 from app.core.logging import setup_logging, log_request  # setup_logging/log_request = startup + per-request logging
+
+# REQUEST_ID_PATTERN = matches FR-011: at most 64 chars of letters, digits, dash or underscore
+REQUEST_ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 settings = Settings()  # settings = e.g. Settings(app_env="local"); raises and stops the app if APP_ENV is missing
 setup_logging()  # writes the one startup log line, e.g. "app startup"
@@ -12,6 +17,12 @@ app.include_router(health_router)  # registers /healthz on app, e.g. GET /health
 
 @app.middleware("http")  # wraps every request, e.g. GET /healthz, so one log line is written per request
 async def log_each_request(request: Request, call_next):
+    incoming = request.headers.get("X-Request-ID")  # incoming = e.g. "my-own-id-123" or None if absent
+    if incoming is not None and REQUEST_ID_PATTERN.fullmatch(incoming):
+        request_id = incoming  # request_id = the caller's own id, reused exactly, e.g. "my-own-id-123"
+    else:
+        request_id = str(uuid.uuid4())  # request_id = a new id, e.g. "3fa85f64-5717-4562-b3fc-2c963f66afa6"
     response = await call_next(request)  # response = the result of handling the request, e.g. status 200
-    log_request(request.method, request.url.path, response.status_code)  # e.g. log_request("GET", "/healthz", 200)
-    return response  # response = passed back to uvicorn unchanged
+    response.headers["X-Request-ID"] = request_id  # every response carries this request's id back
+    log_request(request.method, request.url.path, response.status_code, request_id)  # e.g. ("GET", "/healthz", 200, "3fa85f64-...")
+    return response  # response = passed back to uvicorn unchanged, now with the X-Request-ID header
