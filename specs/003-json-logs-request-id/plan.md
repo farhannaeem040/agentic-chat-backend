@@ -93,8 +93,9 @@ backend/
 └── tests/
     ├── test_health.py          # unchanged (feature 1a)
     ├── test_config.py          # unchanged (feature 1b)
-    ├── test_logging.py         # CHANGED: existing no-leak test kept; one test added that a log
-    │                            #          line is valid JSON with the four required fields
+    ├── test_logging.py         # CHANGED: existing no-leak test kept; two tests added: a log
+    │                            #          line is valid JSON with the four required fields, and
+    │                            #          calling setup_logging() twice gives one line per event (FR-012)
     └── test_request_id.py      # NEW: one test covering FR-005/006/007/011 together — a supplied
                                  #      id is echoed and matches the log line, an omitted id still
                                  #      produces a matching header/log-line pair, and an oversized
