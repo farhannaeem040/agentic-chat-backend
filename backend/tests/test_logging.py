@@ -3,7 +3,7 @@ import logging  # logging = used to set caplog's capture level to INFO, matching
 import pytest  # pytest = provides the caplog fixture used to capture log output
 from fastapi.testclient import TestClient  # TestClient = calls the app in-process, no server needed
 from app.main import app  # app = the real FastAPI app, imported here to trigger the real startup
-from app.core.logging import JsonFormatter, setup_logging  # JsonFormatter/setup_logging = under test here
+from app.core.logging import DailyFileHandler, JsonFormatter, setup_logging  # under test here
 
 SAMPLE_TEXT = "refund the extra payment for invoice INV-1043"  # sample text standing in for a user message
 
@@ -28,5 +28,8 @@ def test_log_line_is_valid_json_with_required_fields(caplog: pytest.LogCaptureFi
 def test_setup_logging_is_idempotent() -> None:
     setup_logging()  # first call; already called once at app import time, so this is at least a second call
     setup_logging()  # second call in a row
-    handler_count = len(logging.getLogger("app").handlers)  # handler_count = e.g. 1, never 2 or more
-    assert handler_count == 1  # exactly one handler, so one event still writes exactly one line (FR-012)
+    handlers = logging.getLogger("app").handlers  # handlers = e.g. [StreamHandler(...), DailyFileHandler(...)]
+    stream_handlers = [h for h in handlers if isinstance(h, logging.StreamHandler)]  # the console handler(s)
+    file_handlers = [h for h in handlers if isinstance(h, DailyFileHandler)]  # the daily file handler(s)
+    assert len(stream_handlers) == 1  # exactly one console handler, never duplicated (FR-012)
+    assert len(file_handlers) == 1  # exactly one file handler, never duplicated (FR-012)

@@ -13,7 +13,7 @@ Status values: not started, in progress, done.
 | 1a | Run a web app | none yet | `nodes/01-project-base.md` | You run one command and the browser shows `{"status": "ok"}` at `/healthz`. One test passes. | done |
 | 1b | Config and logging | none yet | `nodes/01-project-base.md` | Settings come from environment variables and a local `.env`. A missing setting stops the app and names it. No message text in INFO logs. | done |
 | 1b2 | JSON logs and request id | none yet | `nodes/01-project-base.md` | Logs are JSON. Every response has an `X-Request-ID` and the same id is in the log line. | done |
-| 1b3 | Daily log file | none yet | `nodes/01-project-base.md` | Every log line is also written to `logs/app-YYYY-MM-DD.log`. A new file starts each day. Log files are not in git. | not started |
+| 1b3 | Daily log file | none yet | `nodes/01-project-base.md` | Every log line is also written to `logs/app-YYYY-MM-DD.log`. A new file starts each day. Log files are not in git. | done |
 | 1c1 | Postgres in Docker | none yet | `nodes/01-project-base.md` | `docker compose up -d` starts PostgreSQL only. You can connect to it. The app still runs with `uv run`. | not started |
 | 1c2 | Connect and readyz | none yet | `nodes/01-project-base.md` | The app connects to PostgreSQL. `GET /readyz` is ok, and fails when the database is stopped. | not started |
 | 1c3 | Migrations and first tables | none yet | `nodes/01-project-base.md` | One Alembic command creates `threads`, `messages` and `runs`. | not started |

@@ -16,10 +16,15 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
   middleware in `app/main.py` reads `X-Request-ID` from the request, reuses it only if it is at
   most 64 characters of letters/digits/dash/underscore, otherwise generates a `uuid4`; the response
   always carries that id back, and it matches the `request_id` in that request's log line.
-* Next: 1b3 (daily log file), then 1c1 to 1c4 for the database (see `roadmap.md`).
+* Feature 1b3, Daily log file, is done. `app/core/logging.py`'s `DailyFileHandler` writes the same
+  JSON line to `LOG_DIR/app-YYYY-MM-DD.log` (default `LOG_DIR` is `"logs"`), rolling to a new file
+  the moment the UTC date changes. A file problem (bad folder, full disk) is caught inside the
+  handler itself, so the app still starts and keeps logging to the console either way. `logs/` and
+  `backend/logs/` are git-ignored.
+* Next: 1c1 to 1c4 for the database (see `roadmap.md`).
 
 ## Next step
-1. Start feature 1b3, Daily log file, with `/speckit-specify`.
+1. Start feature 1c1 (Postgres in Docker) with `/speckit-specify`.
 
 ## Open questions
 * Compare to plan: should it run before the tool runs (stops a wrong call) or after (as the picture

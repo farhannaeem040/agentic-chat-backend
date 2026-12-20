@@ -9,7 +9,7 @@ from app.core.logging import setup_logging, log_request  # setup_logging/log_req
 REQUEST_ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 settings = Settings()  # settings = e.g. Settings(app_env="local"); raises and stops the app if APP_ENV is missing
-setup_logging()  # writes the one startup log line, e.g. "app startup"
+setup_logging(settings.log_dir)  # settings.log_dir = e.g. "logs"; writes the one startup log line too
 
 app = FastAPI()  # app = the ASGI application uvicorn runs, e.g. served at http://localhost:8000
 app.include_router(health_router)  # registers /healthz on app, e.g. GET /healthz -> {"status": "ok"}

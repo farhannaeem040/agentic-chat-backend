@@ -5,6 +5,8 @@
 # Returns: nothing; this file's only job is the side effect of setting one environment variable.
 # Sample input: none (runs automatically for every test in this folder and its subfolders).
 # Sample output: os.environ["APP_ENV"] == "test" for the whole test session.
-import os  # os = used to set APP_ENV before any test module imports app.main
+import os  # os = used to set APP_ENV/LOG_DIR before any test module imports app.main
+import tempfile  # tempfile = creates a fresh temporary folder for LOG_DIR, e.g. "C:\\...\\Temp\\tmpabcdefg"
 
 os.environ["APP_ENV"] = "test"  # APP_ENV = "test", one of the three values Settings accepts
+os.environ["LOG_DIR"] = tempfile.mkdtemp()  # LOG_DIR = a fresh temp folder; tests never touch the real logs/ folder
