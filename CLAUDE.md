@@ -50,6 +50,7 @@ Layers: `api` calls `services`, which calls `agent`, which uses `tools`, `policy
 
 ## Environment notes
 * Use uv for everything about packages: `uv add <package>`, `uv add --dev <package>`, `uv run <command>`. Do not call pip directly and do not create a requirements.txt. Dependencies live in `backend/pyproject.toml`.
+* Settings: every setting the project reads must be listed in `backend/.env.example`, uncommented, with a safe placeholder or default and no real secret. The keys in `backend/.env.example` and in the developer's own `backend/.env` must always be the same. A feature that adds a setting adds it to `.env.example` in the same change and tells the developer to add it to `.env`.
 * Windows host. The default shell is PowerShell 5.1: no `&&`, no ternary operator. A Git Bash tool is also available for POSIX scripts.
 * The Spec Kit scripts are PowerShell only. Run them with the PowerShell tool, not Bash.
 * Do not hand edit `.claude/skills/` or `.agents/skills/`. Spec Kit generates and checksums them in `.specify/integrations/claude.manifest.json`.
