@@ -13,15 +13,24 @@ You need Python 3.12 or newer and [uv](https://docs.astral.sh/uv/) installed.
    ```
    uv sync
    ```
-3. Start the app:
+3. Set the one required setting, `APP_ENV` (one of `local`, `test` or `prod`). Either set it for
+   the current terminal:
+   ```
+   $env:APP_ENV = "local"
+   ```
+   or copy `.env.example` to `.env` and fill it in — `.env` is read automatically and is git-ignored:
+   ```
+   copy .env.example .env
+   ```
+4. Start the app:
    ```
    uv run uvicorn app.main:app --reload
    ```
-4. Open `http://localhost:8000/healthz` in a browser. You should see:
+5. Open `http://localhost:8000/healthz` in a browser. You should see:
    ```
    {"status": "ok"}
    ```
-5. Stop the app with `Ctrl+C`.
+6. Stop the app with `Ctrl+C`.
 
 ## Run the tests
 
@@ -59,6 +68,8 @@ The debug setup does not use `--reload`, because reload starts a second process 
 * "No module named uvicorn": the wrong interpreter is selected. Repeat step 4.
 * "Could not import app.main": the folder is not the repo root, or `cwd` in `launch.json` was changed.
 * Port 8000 is already in use: close any other uvicorn terminal that is still running.
+* A `ValidationError` naming `APP_ENV`: `APP_ENV` is not set, or not one of `local`, `test`, `prod`.
+  Fix `launch.json`'s `env` block (or your terminal's `$env:APP_ENV`).
 
 ### The `launch.json` file
 
@@ -76,8 +87,8 @@ The debug setup does not use `--reload`, because reload starts a second process 
       "args": ["app.main:app", "--port", "8000"],
       // Run from backend/ so "app.main" and the .env file are found
       "cwd": "${workspaceFolder}/backend",
-      // Debug level logging, allowed because APP_ENV is development
-      "env": { "APP_ENV": "development", "LOG_LEVEL": "DEBUG" },
+      // APP_ENV is required; must be "local", "test" or "prod" — the app fails to start without it
+      "env": { "APP_ENV": "local" },
       // Show app output in the Debug Console
       "console": "integratedTerminal"
     }
@@ -85,7 +96,9 @@ The debug setup does not use `--reload`, because reload starts a second process 
 }
 ```
 
-`APP_ENV` and `LOG_LEVEL` take effect once feature 1b (config and logging) is built. Until then the app ignores them.
+`APP_ENV` is read by feature 1b (config and logging). A missing or misspelled value stops the app
+at startup with an error naming `APP_ENV`; there is no `LOG_LEVEL` setting — the app always logs
+at `INFO` level.
 
 ## Coming in later features
 
