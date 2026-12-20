@@ -22,7 +22,7 @@ by running the test).
 
 **Purpose**: Create the backend folder and the uv-managed project
 
-- [ ] T001 Create `backend/` and initialize it as a uv project, per
+- [X] T001 Create `backend/` and initialize it as a uv project, per
   [quickstart.md](./quickstart.md)'s "How the project was first created": from the repo root run
   `mkdir backend`, `cd backend`, `uv init --bare --name agentic-chat-backend`,
   `uv add fastapi uvicorn`, `uv add --dev pytest httpx`.
@@ -36,7 +36,7 @@ by running the test).
 
 **Purpose**: The app object both user stories depend on
 
-- [ ] T002 Create `backend/app/__init__.py` (empty) and `backend/app/main.py`, which creates the
+- [X] T002 Create `backend/app/__init__.py` (empty) and `backend/app/main.py`, which creates the
   FastAPI app and includes the health router from `app/api/health.py`. One comment per line that
   does something, with an example value (per CLAUDE.md).
   **Check**: from `backend/`, `uv run python -c "from app.main import app; print(app)"` prints
@@ -56,7 +56,7 @@ by running the test).
 **Independent Test**: Run the start command from `backend/` and open the URL in a browser — no
 test file is needed to see this story work.
 
-- [ ] T003 [US1] Create `backend/app/api/__init__.py` (empty) and `backend/app/api/health.py`
+- [X] T003 [US1] Create `backend/app/api/__init__.py` (empty) and `backend/app/api/health.py`
   with the `GET /healthz` route. Start the file with the required header comment (the workflow,
   what it returns, a sample input, a sample output), and put a comment on every line that does
   something, with an example value (e.g. `# status = "ok"`), per CLAUDE.md and
@@ -64,7 +64,7 @@ test file is needed to see this story work.
   **Check**: from `backend/`, `uv run python -c "from app.api.health import router"` imports
   with no error.
 
-- [ ] T004 [US1] Run the app with `uv run uvicorn app.main:app --reload` from `backend/`, then
+- [X] T004 [US1] Run the app with `uv run uvicorn app.main:app --reload` from `backend/`, then
   open `http://localhost:8000/healthz` in a browser.
   **Check**: the page shows `{"status":"ok"}` (spaces inside the braces do not matter), matching
   [contracts/healthz.md](./contracts/healthz.md). Stop the server with `Ctrl+C` once confirmed.
@@ -81,12 +81,12 @@ health check works without opening a browser.
 
 **Independent Test**: Run the test command from `backend/` — no browser or manual step needed.
 
-- [ ] T005 [US2] Create `backend/tests/__init__.py` (empty) and `backend/tests/test_health.py`,
+- [X] T005 [US2] Create `backend/tests/__init__.py` (empty) and `backend/tests/test_health.py`,
   using FastAPI's `TestClient` to call `GET /healthz` and assert the response status is `200` and
   the body is exactly `{"status": "ok"}`, per [contracts/healthz.md](./contracts/healthz.md).
   **Check**: the file exists and defines exactly one test function.
 
-- [ ] T006 [US2] Run `uv run pytest` from `backend/`.
+- [X] T006 [US2] Run `uv run pytest` from `backend/`.
   **Check**: the output reports exactly `1 passed`, with no failures or errors.
 
 **Checkpoint**: User Stories 1 and 2 both work independently — the app runs and is proven by an
@@ -96,7 +96,7 @@ automated test.
 
 ## Phase 4: Polish
 
-- [ ] T007 Update [docs/status.md](../../docs/status.md) to record that Feature 1a is done, and
+- [X] T007 Update [docs/status.md](../../docs/status.md) to record that Feature 1a is done, and
   mark the 1a row's **Status** column as `done` in [docs/roadmap.md](../../docs/roadmap.md).
   **Check**: `docs/roadmap.md`'s table shows `done` in the Status column for row `1a`, and
   `docs/status.md` names Feature 1a as complete.
