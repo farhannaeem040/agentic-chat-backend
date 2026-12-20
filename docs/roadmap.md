@@ -15,7 +15,7 @@ Status values: not started, in progress, done.
 | 1b2 | JSON logs and request id | none yet | `nodes/01-project-base.md` | Logs are JSON. Every response has an `X-Request-ID` and the same id is in the log line. | done |
 | 1b3 | Daily log file | none yet | `nodes/01-project-base.md` | Every log line is also written to `logs/app-YYYY-MM-DD.log`. A new file starts each day. Log files are not in git. | done |
 | 1c1 | Postgres in Docker | none yet | `nodes/01-project-base.md` | `docker compose up -d` starts PostgreSQL only. You can connect to it. The app still runs with `uv run`. | done |
-| 1c2 | Connect and readyz | none yet | `nodes/01-project-base.md` | The app connects to PostgreSQL. `GET /readyz` is ok, and fails when the database is stopped. | not started |
+| 1c2 | Connect and readyz | none yet | `nodes/01-project-base.md` | The app connects to PostgreSQL. `GET /readyz` is ok, and fails when the database is stopped. | done |
 | 1c3 | Migrations and first tables | none yet | `nodes/01-project-base.md` | One Alembic command creates `threads`, `messages` and `runs`. | not started |
 | 1c4 | App in Docker | none yet | `nodes/01-project-base.md` | `docker compose up --build` starts the app and PostgreSQL together. | not started |
 | 1d | State and empty graph | all nodes as empty functions | `nodes/01-project-base.md` | `POST /api/v1/chat` with the refund message returns a fixed reply through the whole graph. | not started |

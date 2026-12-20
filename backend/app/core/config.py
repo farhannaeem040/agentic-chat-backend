@@ -6,7 +6,7 @@
 # Sample output: Settings(app_env="local")
 from typing import Literal  # Literal = app_env may only be one of these three exact strings, e.g. "local"
 
-from pydantic import Field  # Field = lets app_env require the env var name APP_ENV, not app_env, in errors
+from pydantic import Field, SecretStr  # SecretStr = postgres_password's type; repr() never shows the real value
 from pydantic_settings import BaseSettings, SettingsConfigDict  # BaseSettings = reads env vars + .env automatically
 
 
@@ -24,3 +24,25 @@ class Settings(BaseSettings):  # Settings = the one object holding all of the ap
         default="logs",  # default = "logs", used when LOG_DIR is not set
         validation_alias="LOG_DIR",  # validation_alias = "LOG_DIR", the env var name for this setting
     )  # log_dir = e.g. "logs" or "custom-logs"; optional, so a missing LOG_DIR never stops the app
+
+    postgres_db: str = Field(
+        validation_alias="POSTGRES_DB"  # validation_alias = "POSTGRES_DB", so a missing-value error names it
+    )  # postgres_db = e.g. "agentic_chat"; required, so building Settings() without it raises an error
+
+    postgres_user: str = Field(
+        validation_alias="POSTGRES_USER"  # validation_alias = "POSTGRES_USER", so a missing-value error names it
+    )  # postgres_user = e.g. "agentic_chat"; required, so building Settings() without it raises an error
+
+    postgres_password: SecretStr = Field(
+        validation_alias="POSTGRES_PASSWORD"  # validation_alias = "POSTGRES_PASSWORD", named if missing
+    )  # postgres_password = e.g. SecretStr("change-me"); required; repr() always prints "**********"
+
+    postgres_host: str = Field(
+        default="localhost",  # default = "localhost", used when POSTGRES_HOST is not set
+        validation_alias="POSTGRES_HOST",  # validation_alias = "POSTGRES_HOST", the env var name for this setting
+    )  # postgres_host = e.g. "localhost"; optional, so a missing POSTGRES_HOST never stops the app
+
+    postgres_port: int = Field(
+        default=5432,  # default = 5432, the standard PostgreSQL port, used when POSTGRES_PORT is not set
+        validation_alias="POSTGRES_PORT",  # validation_alias = "POSTGRES_PORT", the env var name for this setting
+    )  # postgres_port = e.g. 5432 or 59999 in tests; optional, so a missing POSTGRES_PORT never stops the app

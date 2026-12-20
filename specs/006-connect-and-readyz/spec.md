@@ -94,6 +94,7 @@ Anyone reading application logs or API responses must never be able to recover t
 
 - The database, when reachable, is the one already started by the project's existing Docker Compose setup (feature 1c1); this feature does not add any other way to provision a database.
 - "Reachable within 2 seconds" is a per-request timeout, not a retry budget; the readiness check does not retry internally before reporting not ready.
+- On a machine where the default host resolves to more than one address (for example, `localhost` resolving to both an IPv6 and an IPv4 loopback address), the underlying database driver may try each address with its own timeout before giving up, so the actual wait when the database is unreachable can be a small multiple of 2 seconds rather than exactly 2. This is a known, accepted limitation of the per-request timeout described above, not a guarantee that 2 seconds is a hard ceiling on every machine.
 - No user-facing routes beyond the one readiness check are added; this feature does not expose the database connection settings or any database content through any API.
 - The default host (`localhost`) and port (`5432`) match how the database is reachable from the app on a developer's own machine when both run outside Docker; connecting from inside a container is a later slice (1c4) and out of scope here.
 - Creating tables or running migrations is out of scope; the readiness check only needs the database to answer a trivial query, not to hold any application data yet (that is slice 1c3).

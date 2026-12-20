@@ -11,9 +11,9 @@ def test_settings_loads_with_postgres_lines_present(
     env_file = tmp_path / ".env"  # env_file = e.g. "C:\\...\\Temp\\pytest-.../.env"
     env_file.write_text(  # write_text = creates the temporary .env file with APP_ENV plus the three POSTGRES_* lines
         "APP_ENV=local\n"  # APP_ENV = "local", the app's own existing required setting
-        "POSTGRES_DB=agentic_chat\n"  # POSTGRES_DB = a value the app does not read yet
-        "POSTGRES_USER=agentic_chat\n"  # POSTGRES_USER = a value the app does not read yet
-        "POSTGRES_PASSWORD=change-me\n"  # POSTGRES_PASSWORD = a value the app does not read yet
+        "POSTGRES_DB=agentic_chat\n"  # POSTGRES_DB = required since feature 1c2; a real value here
+        "POSTGRES_USER=agentic_chat\n"  # POSTGRES_USER = required since feature 1c2; a real value here
+        "POSTGRES_PASSWORD=change-me\n"  # POSTGRES_PASSWORD = required since feature 1c2; a real value here
     )
     settings = Settings(_env_file=env_file)  # _env_file=env_file = build Settings from that temporary file only
     assert settings.app_env == "local"  # loading succeeded; the three POSTGRES_* lines caused no error
