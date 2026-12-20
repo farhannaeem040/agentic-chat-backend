@@ -1,6 +1,6 @@
 # Roadmap
 
-One row is one Spec Kit feature. Rows 1a to 1e are tiny on purpose, so you can understand the base one small piece at a time. Do them in this order. Each feature replaces one or two empty nodes in the graph, so the app runs after every feature.
+One row is one Spec Kit feature. Rows 1a to 1e (with their sub rows) are tiny on purpose, so you can understand the base one small piece at a time. Do them in this order. Each feature replaces one or two empty nodes in the graph, so the app runs after every feature.
 
 A feature is done when its check passes, not when code exists.
 
@@ -11,8 +11,12 @@ Status values: not started, in progress, done.
 | # | Feature | Nodes | Node file | Done when | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1a | Run a web app | none yet | `nodes/01-project-base.md` | You run one command and the browser shows `{"status": "ok"}` at `/healthz`. One test passes. | done |
-| 1b | Config and logging | none yet | `nodes/01-project-base.md` | Settings come from `.env`. Every response has an `X-Request-ID` and the same id is in the log line. No message text in INFO logs. | done |
-| 1c | Database | none yet | `nodes/01-project-base.md` | `docker compose up` starts the app and PostgreSQL. The first tables exist. `/readyz` fails when the database is stopped. | not started |
+| 1b | Config and logging | none yet | `nodes/01-project-base.md` | Settings come from environment variables and a local `.env`. A missing setting stops the app and names it. No message text in INFO logs. | done |
+| 1b2 | JSON logs and request id | none yet | `nodes/01-project-base.md` | Logs are JSON. Every response has an `X-Request-ID` and the same id is in the log line. | not started |
+| 1c1 | Postgres in Docker | none yet | `nodes/01-project-base.md` | `docker compose up -d` starts PostgreSQL only. You can connect to it. The app still runs with `uv run`. | not started |
+| 1c2 | Connect and readyz | none yet | `nodes/01-project-base.md` | The app connects to PostgreSQL. `GET /readyz` is ok, and fails when the database is stopped. | not started |
+| 1c3 | Migrations and first tables | none yet | `nodes/01-project-base.md` | One Alembic command creates `threads`, `messages` and `runs`. | not started |
+| 1c4 | App in Docker | none yet | `nodes/01-project-base.md` | `docker compose up --build` starts the app and PostgreSQL together. | not started |
 | 1d | State and empty graph | all nodes as empty functions | `nodes/01-project-base.md` | `POST /api/v1/chat` with the refund message returns a fixed reply through the whole graph. | not started |
 | 1e | Layer rules and test commands | none yet | `nodes/01-project-base.md` | A test fails if a layer imports what it should not. One command runs all tests offline. | not started |
 | 2 | Gateway | Gateway | `nodes/02-gateway.md` | A valid token gives a user id. A bad token gets 401. The 21st request in a minute gets 429. | not started |

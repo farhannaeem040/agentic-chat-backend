@@ -13,13 +13,17 @@ Build the foundation in five tiny slices. After each slice the app still runs, s
 * Test command: `uv run pytest`.
 
 ## Slice 1b: Config and logging
-* BASE-1: Configuration comes from environment variables, kept in a local `.env`.
-* BASE-3: Logs are JSON. Every response carries `X-Request-ID` and the same id is in the log line. At INFO level logs never hold message text.
+* BASE-1: Configuration comes from environment variables, kept in a local `.env`. A missing required setting stops the app and names it.
+* BASE-3 (part): At INFO level logs never hold message text. One helper writes the request log line.
 
-## Slice 1c: Database
-* BASE-6: PostgreSQL runs in Docker Compose, with a `Dockerfile` for the app. Alembic creates the first tables: `threads`, `messages`, `runs`.
-* BASE-2: `GET /readyz` fails when the database is down.
-* Run command: `docker compose up --build`.
+## Slice 1b2: JSON logs and request id
+* BASE-3 (rest): Logs are JSON. Every response carries `X-Request-ID` and the same id is in the log line.
+
+## Slice 1c: Database, in four small steps
+* 1c1 Postgres in Docker: BASE-6, a `docker-compose.yml` with PostgreSQL only. Run: `docker compose up -d`. The app still runs with `uv run`.
+* 1c2 Connect and readyz: the app connects to PostgreSQL. BASE-2: `GET /readyz` fails when the database is down.
+* 1c3 Migrations and first tables: Alembic creates `threads`, `messages`, `runs`.
+* 1c4 App in Docker: a `Dockerfile` for the app. Run command: `docker compose up --build`.
 
 ## Slice 1d: State and empty graph
 * BASE-4: The graph has one node per box on the picture, with the same names. Each empty node returns the state unchanged.
