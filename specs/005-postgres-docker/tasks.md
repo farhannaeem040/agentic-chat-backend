@@ -23,13 +23,13 @@ the earliest (P1) story it serves. T005 (test run), T006 (manual verification) a
 
 ## Tasks
 
-- [ ] T001 [P] [US3] Change `backend/app/core/config.py`: add `extra="ignore"` to the existing
+- [X] T001 [P] [US3] Change `backend/app/core/config.py`: add `extra="ignore"` to the existing
   `model_config = SettingsConfigDict(env_file=".env")` call, making it
   `SettingsConfigDict(env_file=".env", extra="ignore")` (e.g. an unknown key like
   `POSTGRES_DB=agentic_chat` in `.env` no longer raises).
   **Check**: from `backend/`, `uv run python -c "from app.core.config import Settings; print(Settings.model_config['extra'])"` prints `ignore`.
 
-- [ ] T002 [P] [US1] Change `backend/.env.example`: add three lines with no real values, each with
+- [X] T002 [P] [US1] Change `backend/.env.example`: add three lines with no real values, each with
   a comment, e.g.:
   ```
   # POSTGRES_DB=agentic_chat
@@ -41,7 +41,7 @@ the earliest (P1) story it serves. T005 (test run), T006 (manual verification) a
   ```
   **Check**: from `backend/`, `Select-String POSTGRES .env.example` shows all three names.
 
-- [ ] T003 [P] [US1] Create `backend/docker-compose.yml` with one service, `db`: `image:
+- [X] T003 [P] [US1] Create `backend/docker-compose.yml` with one service, `db`: `image:
   postgres:16` (e.g. pinned, not `latest`); `volumes: - pgdata:/var/lib/postgresql/data` (named
   volume, so data survives a restart) with a top-level `volumes: pgdata:` declaration; `environment:`
   with `POSTGRES_DB: ${POSTGRES_DB}`, `POSTGRES_USER: ${POSTGRES_USER}` and `POSTGRES_PASSWORD:
@@ -53,7 +53,7 @@ the earliest (P1) story it serves. T005 (test run), T006 (manual verification) a
   **Check**: from `backend/`, with a filled-in `.env` (see T006), `docker compose config` prints
   the resolved service with no error.
 
-- [ ] T004 [US3] Create `backend/tests/test_settings_extra.py` with the one test from the plan:
+- [X] T004 [US3] Create `backend/tests/test_settings_extra.py` with the one test from the plan:
   using `tmp_path`, write a temporary `.env` file containing `APP_ENV=local` plus the three
   `POSTGRES_*` lines (e.g. `POSTGRES_DB=agentic_chat`, `POSTGRES_USER=agentic_chat`,
   `POSTGRES_PASSWORD=change-me`), build `Settings(_env_file=<that path>)`, and assert
@@ -61,10 +61,10 @@ the earliest (P1) story it serves. T005 (test run), T006 (manual verification) a
   **Check**: from `backend/`, `uv run pytest tests/test_settings_extra.py -v` shows the test
   passing.
 
-- [ ] T005 Run the full automated test suite. **Check**: from `backend/`, `uv run pytest -v` shows
+- [X] T005 Run the full automated test suite. **Check**: from `backend/`, `uv run pytest -v` shows
   every test passing (features 1a, 1b, 1b2, 1b3, and this feature's `test_settings_extra.py`).
 
-- [ ] T006 Verify the database by hand. From `backend/`:
+- [X] T006 Verify the database by hand. From `backend/`:
   1. `Copy-Item .env.example .env`, then fill in `POSTGRES_DB`, `POSTGRES_USER` and
      `POSTGRES_PASSWORD` with real local values (alongside the existing `APP_ENV`).
   2. `docker compose config` — prints the resolved config with no error.
@@ -79,13 +79,13 @@ the earliest (P1) story it serves. T005 (test run), T006 (manual verification) a
      `docker volume ls` still lists the `pgdata` volume (data survived the down/up cycle).
   **Check**: every step above behaves as described.
 
-- [ ] T007 Update `specs/005-postgres-docker/quickstart.md` with one extra note: the
+- [X] T007 Update `specs/005-postgres-docker/quickstart.md` with one extra note: the
   `POSTGRES_DB`/`POSTGRES_USER`/`POSTGRES_PASSWORD` values are only read when the `pgdata` volume
   is first created, so changing the password later needs `docker compose down -v` (which deletes
   the data) before the new value takes effect.
   **Check**: `git diff specs/005-postgres-docker/quickstart.md` shows the new note.
 
-- [ ] T008 Update `docs/status.md` (describe what 1c1 added) and mark the `1c1` row in
+- [X] T008 Update `docs/status.md` (describe what 1c1 added) and mark the `1c1` row in
   `docs/roadmap.md` as `done`.
   **Check**: `git diff docs/status.md docs/roadmap.md` shows the intended text.
 

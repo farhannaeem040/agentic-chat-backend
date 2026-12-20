@@ -13,7 +13,7 @@
 2. The database name, user and password come only from `backend/.env`; Compose reads that file
    automatically because it sits next to `docker-compose.yml`.
 3. Data survives stopping and restarting the database (a named volume). The database is reachable
-   on `localhost:5432` from this machine only.
+   on `localhost:5432` from this machine only (or on `POSTGRES_PORT` from `backend/.env`, if you set it because 5432 is already used).
 4. Starting the database with `POSTGRES_PASSWORD` missing or empty fails immediately with a
    message naming the setting — no database ends up running.
 5. The app's own settings still load fine with the three new lines present in the same file, even
@@ -109,3 +109,16 @@ if you want to delete the data on purpose.
 - [ ] `docker compose up -d` with `POSTGRES_PASSWORD` missing fails with a message naming it, and
       no `db` container ends up running
 - [ ] `uv run pytest` passes, including the new `test_settings_extra.py`
+
+## If the password seems wrong
+
+Compose lets a variable exported in your shell override the same name in `backend/.env`. If you ever ran `$env:POSTGRES_PASSWORD = "..."` in this terminal, clear it with `Remove-Item Env:POSTGRES_PASSWORD`, then run `docker compose config` from `backend/` to see the values Compose will really use.
+
+## Changing the password later
+
+`POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` are only used by the official `postgres`
+image the first time it initializes the `pgdata` volume. Editing `backend/.env` and running
+`docker compose up -d` again does **not** change an already-initialized database's password — the
+existing volume is reused as-is. To actually apply a new value, delete the data on purpose first:
+`docker compose down -v`, then `docker compose up -d` to initialize a fresh volume with the new
+`.env` values.

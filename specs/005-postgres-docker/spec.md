@@ -67,7 +67,7 @@ The database values live in the same `backend/.env` file the app already reads f
 - **FR-003**: The database MUST report its own health (whether it is ready to accept connections).
 - **FR-004**: The database MUST be reachable from the developer's own machine on the standard PostgreSQL port, and MUST listen on the local address (`127.0.0.1`) only, so other machines on the network cannot reach it.
 - **FR-005**: The application itself MUST NOT be started inside this container setup; it continues to run the way it runs today (via `uv run`).
-- **FR-006**: The database name, user and password MUST come only from a local, git-ignored file (`backend/.env`), never from values typed directly in the shell.
+- **FR-006**: The documented setup MUST read the database name, user and password from a local, git-ignored file (`backend/.env`), and MUST NOT tell the developer to type them in the shell. Docker Compose lets a shell variable of the same name override the file; this feature does not guard against that, and the quickstart warns about it.
 - **FR-007**: Starting the database MUST fail with a clear, specific message when the password setting is missing or empty, and no database may end up running in that case.
 - **FR-008**: The project MUST provide an example settings file that lists the three database setting names with no real password, so a developer can copy it and fill in their own values.
 - **FR-009**: The documented setup steps MUST tell the developer to copy the example settings file to their own local file and fill it in before starting the database.
@@ -92,5 +92,5 @@ The database values live in the same `backend/.env` file the app already reads f
 - The developer already has Docker and Docker Compose available on their machine; installing those tools is out of scope.
 - "PostgreSQL only" means no other service (the application, a database admin tool, etc.) is started by this setup.
 - A pinned, well-known PostgreSQL version (for example, major version 16) is an acceptable default; the exact patch version is not significant to this feature.
-- The standard PostgreSQL port (5432) is free on the developer's machine; handling a port conflict is out of scope.
+- The standard PostgreSQL port (5432) is the default. A developer whose 5432 is already used sets the optional `POSTGRES_PORT` in `backend/.env` (for example 5433); nothing else detects or resolves a conflict.
 - This feature only starts the database and proves the application's settings can tolerate the new values; the application does not yet connect to the database, create tables, or add a readiness route. Those are later slices (1c2 onward).

@@ -88,3 +88,7 @@ not just environment-variable lookup, which is the part `extra="ignore"` actuall
 **Alternatives considered**: `monkeypatch.setenv` for all four variables, then `Settings()` with
 the default `env_file=".env"` — rejected: it would test env-var handling, which already worked
 before this feature, instead of the `.env`-file parsing path the user explicitly asked to cover.
+
+## Note: a shell variable can override .env
+
+Docker Compose gives a variable exported in the shell (for example `$env:POSTGRES_PASSWORD` left over from an earlier session) priority over the same name in `backend/.env`. This feature does not guard against that: the documented steps use only the file, and the quickstart tells the developer to check `docker compose config` if the password seems wrong. Guarding against it would need a wrapper script, which Principle 8 (Simple And Readable) rules out for now.
