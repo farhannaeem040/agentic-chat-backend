@@ -21,10 +21,18 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
   the moment the UTC date changes. A file problem (bad folder, full disk) is caught inside the
   handler itself, so the app still starts and keeps logging to the console either way. `logs/` and
   `backend/logs/` are git-ignored.
-* Next: 1c1 to 1c4 for the database (see `roadmap.md`).
+* Feature 1c1, Postgres in Docker, is done. `backend/docker-compose.yml` starts one service, `db`
+  (`postgres:16`), with a named volume (`pgdata`) so data survives a restart, a `pg_isready`
+  healthcheck, and the port published on `127.0.0.1:5432` only. `POSTGRES_DB`, `POSTGRES_USER` and
+  `POSTGRES_PASSWORD` come only from `backend/.env`, which Compose reads automatically;
+  `POSTGRES_PASSWORD` uses `${POSTGRES_PASSWORD:?...}` so Compose refuses to start with a clear
+  message if it is missing or empty. `Settings` gained `extra="ignore"` so the same three lines in
+  `.env` don't stop the app from starting — the app does not read them yet. The app itself is not
+  containerized; it still runs with `uv run`.
+* Next: 1c2 to 1c4 for the database (see `roadmap.md`).
 
 ## Next step
-1. Start feature 1c1 (Postgres in Docker) with `/speckit-specify`.
+1. Start feature 1c2 (Connect and readyz) with `/speckit-specify`.
 
 ## Open questions
 * Compare to plan: should it run before the tool runs (stops a wrong call) or after (as the picture

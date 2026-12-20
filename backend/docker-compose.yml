@@ -1,0 +1,27 @@
+# Workflow: `docker compose up -d` (run from backend/) reads this file plus the sibling .env file
+# automatically, starts PostgreSQL only, and waits for pg_isready before marking it healthy. The
+# app is NOT started here; it keeps running with `uv run uvicorn app.main:app --reload`.
+# Returns: one running container, "db", reachable at localhost:POSTGRES_PORT (default 5432), with its data in a volume
+# that survives `docker compose down`.
+# Sample input: backend/.env containing POSTGRES_DB=agentic_chat, POSTGRES_USER=agentic_chat,
+# POSTGRES_PASSWORD=change-me.
+# Sample output: `docker compose ps` shows "db" as "healthy".
+services:  # services = the containers this file can start
+  db:  # db = the one and only service; no app container here
+    image: postgres:16  # image = a pinned major version, e.g. postgres:16, never "latest"
+    environment:  # environment = the three values the official postgres image needs to initialize
+      POSTGRES_DB: ${POSTGRES_DB}  # POSTGRES_DB = read from backend/.env, e.g. "agentic_chat"
+      POSTGRES_USER: ${POSTGRES_USER}  # POSTGRES_USER = read from backend/.env, e.g. "agentic_chat"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env}  # fails fast with this message if missing/empty
+    volumes:  # volumes = where the database's data is stored
+      - pgdata:/var/lib/postgresql/data  # pgdata = named volume, so data survives docker compose down
+    ports:  # ports = how the database is reachable from this machine
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"  # e.g. 127.0.0.1:5433:5432 = local machine only; POSTGRES_PORT from backend/.env, default 5432
+    healthcheck:  # healthcheck = lets `docker compose ps` report ready vs. not-ready
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]  # e.g. "pg_isready -U agentic_chat -d agentic_chat"
+      interval: 5s  # interval = how often to run the check, e.g. every 5 seconds
+      timeout: 5s  # timeout = how long one check attempt may take before counting as failed
+      retries: 10  # retries = how many failed checks in a row before Compose reports "unhealthy"
+
+volumes:  # volumes = named volumes declared for use above
+  pgdata:  # pgdata = managed by Docker itself, not a host folder; "docker volume ls" lists it

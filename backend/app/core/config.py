@@ -11,7 +11,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict  # BaseSettings =
 
 
 class Settings(BaseSettings):  # Settings = the one object holding all of the app's configuration
-    model_config = SettingsConfigDict(env_file=".env")  # env_file = ".env", read if present, e.g. backend/.env
+    model_config = SettingsConfigDict(
+        env_file=".env",  # env_file = ".env", read if present, e.g. backend/.env
+        extra="ignore",  # extra = "ignore", so e.g. POSTGRES_DB=agentic_chat in .env never raises
+    )
 
     app_env: Literal["local", "test", "prod"] = Field(
         validation_alias="APP_ENV"  # validation_alias = "APP_ENV", so a missing-value error names APP_ENV
