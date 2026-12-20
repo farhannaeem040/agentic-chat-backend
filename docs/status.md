@@ -58,7 +58,7 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
   every `Settings` field's env var name against `backend/.env.example` and fails, naming the
   difference, if they ever drift apart. No row-reading/writing code, routes, app Dockerfile, login,
   or other tables were added — this feature only adds table structure.
-* Next: 1c4 for the database (see `roadmap.md`).
+* Next: 1c4 (app in Docker), then 1d1 to 1d3 (state, empty graph, chat route), then 1e (see `roadmap.md`).
 
 ## Next step
 1. Start feature 1c4 (App in Docker) with `/speckit-specify`.

@@ -28,10 +28,10 @@ Build the foundation in five tiny slices. After each slice the app still runs, s
 * 1c3 Migrations and first tables: Alembic creates `threads`, `messages`, `runs`.
 * 1c4 App in Docker: a `Dockerfile` for the app. Run command: `docker compose up --build`.
 
-## Slice 1d: State and empty graph
-* BASE-4: The graph has one node per box on the picture, with the same names. Each empty node returns the state unchanged.
-* BASE-5: The state is one dataclass: `user_id`, `message`, `context`, `plan`, `step_index`, `results`, `replan_count`, `status`, `answer`.
-* `POST /api/v1/chat` with `{"message": "..."}` returns a fixed reply, for example `{"reply": "Not built yet"}`.
+## Slice 1d: State and empty graph, in three small steps
+* 1d1 State and one node: BASE-5, the state is one dataclass: `user_id`, `message`, `context`, `plan`, `step_index`, `results`, `replan_count`, `status`, `answer`. A graph with one node (Reply to user) sets `answer` to `Not built yet`. A test runs the graph. No route yet.
+* 1d2 All empty nodes: BASE-4, the graph has one node per box on the picture, in a straight line, with the same names. Each empty node returns the state unchanged. Branches (Denied, Replan and others) arrive with their own features.
+* 1d3 Chat route: `POST /api/v1/chat` with `{"message": "..."}` returns a fixed reply, for example `{"reply": "Not built yet"}`. The route calls a service in `app/services/`, and the service runs the graph.
 
 ## Slice 1e: Layer rules and test commands
 * BASE-7: A unit test enforces the layer rules (see `CLAUDE.md`).
@@ -42,7 +42,7 @@ Build the foundation in five tiny slices. After each slice the app still runs, s
 * 1b: `backend/app/core/`
 * 1c: `backend/app/db/`, `backend/migrations/`, `docker-compose.yml`, `Dockerfile`
 * 1d: `backend/app/agent/` with `nodes/`
-* Later features add `tools/`, `policy/`, `safety/`, `llm/` and `services/` when they are first needed.
+* Later features add `tools/`, `policy/`, `safety/` and `llm/` when they are first needed.
 
 ## Done when
 `docker compose up` starts the app and the database, the refund message returns the fixed reply, and the tests pass.
