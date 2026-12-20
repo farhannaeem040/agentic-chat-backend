@@ -11,7 +11,7 @@ Status values: not started, in progress, done.
 | # | Feature | Nodes | Node file | Done when | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1a | Run a web app | none yet | `nodes/01-project-base.md` | You run one command and the browser shows `{"status": "ok"}` at `/healthz`. One test passes. | done |
-| 1b | Config and logging | none yet | `nodes/01-project-base.md` | Settings come from `.env`. Every response has an `X-Request-ID` and the same id is in the log line. No message text in INFO logs. | not started |
+| 1b | Config and logging | none yet | `nodes/01-project-base.md` | Settings come from `.env`. Every response has an `X-Request-ID` and the same id is in the log line. No message text in INFO logs. | done |
 | 1c | Database | none yet | `nodes/01-project-base.md` | `docker compose up` starts the app and PostgreSQL. The first tables exist. `/readyz` fails when the database is stopped. | not started |
 | 1d | State and empty graph | all nodes as empty functions | `nodes/01-project-base.md` | `POST /api/v1/chat` with the refund message returns a fixed reply through the whole graph. | not started |
 | 1e | Layer rules and test commands | none yet | `nodes/01-project-base.md` | A test fails if a layer imports what it should not. One command runs all tests offline. | not started |
