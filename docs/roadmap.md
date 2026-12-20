@@ -1,14 +1,20 @@
 # Roadmap
 
-One row is one Spec Kit feature. Do them in this order. Each feature replaces one or two empty nodes in the graph, so the app runs after every feature.
+One row is one Spec Kit feature. Rows 1a to 1e are tiny on purpose, so you can understand the base one small piece at a time. Do them in this order. Each feature replaces one or two empty nodes in the graph, so the app runs after every feature.
 
 A feature is done when its check passes, not when code exists.
+
+Spec Kit numbers its folders in the order they are created (`specs/001-...`, `specs/002-...`). Those numbers will not match the first column after 1e. Use the feature name to find the right row.
 
 Status values: not started, in progress, done.
 
 | # | Feature | Nodes | Node file | Done when | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Project base and graph skeleton | all nodes as empty functions | `nodes/01-project-base.md` | `docker compose up` starts the app and the database. `GET /healthz` is OK. The refund message returns a fixed reply through the full graph. Tests pass. | not started |
+| 1a | Run a web app | none yet | `nodes/01-project-base.md` | You run one command and the browser shows `{"status": "ok"}` at `/healthz`. One test passes. | not started |
+| 1b | Config and logging | none yet | `nodes/01-project-base.md` | Settings come from `.env`. Every response has an `X-Request-ID` and the same id is in the log line. No message text in INFO logs. | not started |
+| 1c | Database | none yet | `nodes/01-project-base.md` | `docker compose up` starts the app and PostgreSQL. The first tables exist. `/readyz` fails when the database is stopped. | not started |
+| 1d | State and empty graph | all nodes as empty functions | `nodes/01-project-base.md` | `POST /api/v1/chat` with the refund message returns a fixed reply through the whole graph. | not started |
+| 1e | Layer rules and test commands | none yet | `nodes/01-project-base.md` | A test fails if a layer imports what it should not. One command runs all tests offline. | not started |
 | 2 | Gateway | Gateway | `nodes/02-gateway.md` | A valid token gives a user id. A bad token gets 401. The 21st request in a minute gets 429. | not started |
 | 3 | Check input | Check input | `nodes/03-check-input.md` | A card number is masked before anything is stored. "Ignore your rules" is blocked with a plain message. | not started |
 | 4 | Context builder | Context builder | `nodes/04-context-builder.md` | For `cus_8812` the context holds the system prompt, recent history and only the tools that role may use. | not started |
