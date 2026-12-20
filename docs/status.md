@@ -44,10 +44,24 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
   and an IPv4 loopback address, the database driver tries each with its own 2-second timeout before
   giving up, so an unreachable database can take close to 4 seconds to report `503`, not exactly 2
   (documented in `specs/006-connect-and-readyz/spec.md`'s Assumptions).
-* Next: 1c3 and 1c4 for the database (see `roadmap.md`).
+* Feature 1c3, Migrations and first tables, is done. Alembic is set up in `backend/migrations/`
+  (`uv add alembic`, `uv run alembic init migrations`); `alembic.ini`'s `sqlalchemy.url` is left
+  blank, and `migrations/env.py` builds its connection the same way the app does, from `Settings()`
+  and the existing `get_engine()`, so no password is ever written to a file. `backend/app/db/models.py`
+  defines one `Base` and three SQLAlchemy 2.0 mapped classes — `Thread`, `Message`, `Run` — with
+  Python-generated UUID ids (`default=uuid.uuid4`), UTC timestamps (`DateTime(timezone=True)`), every
+  column `NOT NULL` except `runs.finished_at`, and `ondelete="CASCADE"` foreign keys from
+  `messages.thread_id`/`runs.thread_id` to `threads.id`. One hand-written migration,
+  `migrations/versions/0001_create_threads_messages_runs.py`, creates `threads`, `messages`, `runs`
+  in that order and drops them in reverse; `uv run alembic upgrade head` is safe to run twice, and
+  `downgrade base` removes all three cleanly. A new offline test, `test_settings_sync.py`, compares
+  every `Settings` field's env var name against `backend/.env.example` and fails, naming the
+  difference, if they ever drift apart. No row-reading/writing code, routes, app Dockerfile, login,
+  or other tables were added — this feature only adds table structure.
+* Next: 1c4 for the database (see `roadmap.md`).
 
 ## Next step
-1. Start feature 1c3 (Migrations and first tables) with `/speckit-specify`.
+1. Start feature 1c4 (App in Docker) with `/speckit-specify`.
 
 ## Open questions
 * Compare to plan: should it run before the tool runs (stops a wrong call) or after (as the picture

@@ -40,6 +40,28 @@ From the `backend` folder:
 uv run pytest
 ```
 
+## Database migrations
+
+You need Docker running and the packages installed (`uv sync`).
+
+1. Start PostgreSQL (from the `backend` folder):
+   ```
+   docker compose up -d
+   ```
+2. Create the tables:
+   ```
+   uv run alembic upgrade head
+   ```
+   Running this again when already at head does nothing — it is safe to repeat.
+3. To remove the tables:
+   ```
+   uv run alembic downgrade base
+   ```
+
+The database address is built from the same settings as the app; the password is never written to
+`alembic.ini`. See `specs/007-migrations-first-tables/quickstart.md` for the full manual check,
+including listing the tables with `psql`.
+
 ## Debug in VS Code
 
 The project includes a debug setup in `.vscode/launch.json`. That folder is ignored by git, so on a new machine create the file again from the example at the end of this section.
