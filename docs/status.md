@@ -5,12 +5,12 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
 **Last updated:** 2026-12-20
 
 ## Where we are
-* The project is set up with Spec Kit. Documents are written. No application code yet.
-* Next feature: 1, project base and graph skeleton (see `roadmap.md`).
+* Feature 1a, Run a web app, is done. `backend/` is a uv project (FastAPI + uvicorn, pytest +
+  httpx for tests). `GET /healthz` returns `{"status": "ok"}`, proven by one passing test.
+* Next feature: 1b, Config and logging (see `roadmap.md`).
 
 ## Next step
-1. Fill the constitution with `/speckit-constitution`.
-2. Start feature 1 with `/speckit-specify`.
+1. Start feature 1b with `/speckit-specify`.
 
 ## Open questions
 * None yet.
