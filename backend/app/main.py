@@ -2,6 +2,7 @@ import re  # re = used to check an incoming X-Request-ID against FR-011's allowe
 import uuid  # uuid = used to generate a new request id, e.g. uuid.uuid4()
 from fastapi import FastAPI, Request  # Request = the incoming HTTP request, e.g. GET /healthz
 from app.api.health import router as health_router  # health_router = the GET /healthz route
+from app.api.ready import router as ready_router  # ready_router = the GET /readyz route
 from app.core.config import Settings  # Settings = reads APP_ENV; missing APP_ENV stops the app here
 from app.core.logging import setup_logging, log_request  # setup_logging/log_request = startup + per-request logging
 
@@ -13,6 +14,7 @@ setup_logging(settings.log_dir)  # settings.log_dir = e.g. "logs"; writes the on
 
 app = FastAPI()  # app = the ASGI application uvicorn runs, e.g. served at http://localhost:8000
 app.include_router(health_router)  # registers /healthz on app, e.g. GET /healthz -> {"status": "ok"}
+app.include_router(ready_router)  # registers /readyz on app, e.g. GET /readyz -> {"status": "ok"} or 503
 
 
 @app.middleware("http")  # wraps every request, e.g. GET /healthz, so one log line is written per request

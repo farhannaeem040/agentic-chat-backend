@@ -79,3 +79,11 @@ def log_request(method: str, path: str, status_code: int, request_id: str = "") 
     # request_id = e.g. "3fa85f64-5717-4562-b3fc-2c963f66afa6"; default "" keeps old callers working
     logger.info("%s %s %s", method, path, status_code, extra={"request_id": request_id})
     # one log line per request, e.g. "GET /healthz 200", with request_id carried in the JSON output
+
+
+def log_database_not_ready(error_class: str) -> None:
+    # error_class = e.g. "OperationalError" — a class name only, never the exception's own message,
+    # so a caught connection or authentication failure can never leak a password through this line
+    logger.warning("database not ready: %s", error_class, extra={"request_id": ""})
+    # one fixed-shape log line, e.g. "database not ready: OperationalError"; request_id="" — no
+    # request_id is threaded through here since database_is_up() is called outside any one request

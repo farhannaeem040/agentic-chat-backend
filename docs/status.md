@@ -29,10 +29,25 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
   message if it is missing or empty. `Settings` gained `extra="ignore"` so the same three lines in
   `.env` don't stop the app from starting — the app does not read them yet. The app itself is not
   containerized; it still runs with `uv run`.
-* Next: 1c2 to 1c4 for the database (see `roadmap.md`).
+* Feature 1c2, Connect and readyz, is done. `Settings` gained five required/optional fields
+  (`postgres_db`, `postgres_user`, `postgres_password` required — `postgres_password` is a
+  `SecretStr`, never a plain `str` — plus `postgres_host` default `"localhost"` and `postgres_port`
+  default `5432`). `backend/app/db/connection.py` builds the connection address with SQLAlchemy's
+  `URL.create` (never a formatted string) and creates a SQLAlchemy engine that never connects by
+  itself; `backend/app/db/check.py`'s one function, `database_is_up()`, opens one connection, runs
+  `select 1`, and on any failure logs only the exception's class name through a new
+  `log_database_not_ready()` helper in `app/core/logging.py` — never the exception's own text, so a
+  wrong password can never leak. `GET /readyz` (`app/api/ready.py`) calls that one function and
+  returns `200 {"status": "ok"}` or `503 {"status": "database unavailable"}`; `GET /healthz` is
+  untouched and keeps working while the database is down. One known limitation, found during
+  testing and accepted rather than fixed: on a machine where `localhost` resolves to both an IPv6
+  and an IPv4 loopback address, the database driver tries each with its own 2-second timeout before
+  giving up, so an unreachable database can take close to 4 seconds to report `503`, not exactly 2
+  (documented in `specs/006-connect-and-readyz/spec.md`'s Assumptions).
+* Next: 1c3 and 1c4 for the database (see `roadmap.md`).
 
 ## Next step
-1. Start feature 1c2 (Connect and readyz) with `/speckit-specify`.
+1. Start feature 1c3 (Migrations and first tables) with `/speckit-specify`.
 
 ## Open questions
 * Compare to plan: should it run before the tool runs (stops a wrong call) or after (as the picture
