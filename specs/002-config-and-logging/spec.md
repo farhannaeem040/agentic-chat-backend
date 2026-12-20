@@ -70,7 +70,7 @@ A developer or operator looks at the app's log output while it is running. The l
 ### Measurable Outcomes
 
 - **SC-001**: A developer who removes a required setting and starts the app sees, within seconds and without reading any code, an error that names the exact setting that is missing.
-- **SC-002**: A developer who has every required setting in place sees the app start and respond at `/healthz` exactly as it did before this feature, with no new steps added to the run instructions.
+- **SC-002**: A developer who has every required setting in place sees the app start and respond at `/healthz` with the same JSON body as before this feature. The only new run step is setting the required setting, `APP_ENV`.
 - **SC-003**: A developer inspecting the app's log output while it handles a request cannot find any message text, prompt text, or tool-call arguments in that output.
 - **SC-004**: Both new automated tests (one per behavior above) pass every time they are run, offline, with no dependency on a real environment file or network access.
 

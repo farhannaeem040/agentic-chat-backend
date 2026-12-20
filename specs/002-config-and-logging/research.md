@@ -6,7 +6,8 @@
 `BaseSettings`. It reads from environment variables first and falls back to a local `.env` file.
 For now it has exactly one required field, `APP_ENV`, restricted to the literal values `local`,
 `test` or `prod`. Building `Settings()` with `APP_ENV` missing raises a `pydantic` validation error;
-`main.py` catches that at startup and exits with a message that names `APP_ENV` by name.
+The field is declared with `validation_alias="APP_ENV"`, so the error text names `APP_ENV` exactly as written
+(not `app_env`). `main.py` does not catch the error: the app simply stops at startup and the error is the message.
 
 **Rationale**: `pydantic-settings` is the standard, well-known way to do this in FastAPI projects, and
 it gives both "read from env/`.env`" and "validate and fail with a clear error" in one small class —
@@ -53,9 +54,9 @@ from Feature 1a (`pytest`, `httpx`, FastAPI's `TestClient`) plus pytest's own bu
 - `test_logging.py` uses `monkeypatch.setenv("APP_ENV", "test")`, pytest's `caplog` fixture to capture
   log records during startup and one `client.get("/healthz")` call, and asserts that a sample piece of
   text (standing in for a message) never appears anywhere in the captured log text.
-- `test_health.py` (Feature 1a) is unchanged; because it does not call `Settings()` or set `APP_ENV`
-  itself today, it is updated (in the implementation phase) to set `APP_ENV` via `monkeypatch` too, so
-  it keeps passing offline without needing a real `.env` file.
+- `test_health.py` (Feature 1a) is unchanged. A new `tests/conftest.py` sets `APP_ENV=test` before every
+  test, so it keeps passing offline without needing a real `.env` file.
+- `test_config.py` builds `Settings(_env_file=None)` so a local `.env` on the developer's machine cannot hide the failure.
 
 **Rationale**: `monkeypatch` and `caplog` are built into pytest already, so no new dev dependency is
 needed. Setting `APP_ENV` inside each test (rather than relying on a real `.env` file existing) keeps
