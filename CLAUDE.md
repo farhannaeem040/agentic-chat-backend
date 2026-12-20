@@ -2,7 +2,7 @@
 
 Agentic Chat Backend: a backend only chat server. Every request is planned, then run step by step with
 permission checks, human approval for writes, failure handling and a final output check.
-Python, FastAPI, LangGraph, SQLAlchemy with Alembic, PostgreSQL, Docker Compose. Owner: Farhan Naeem.
+Python, FastAPI, LangGraph, SQLAlchemy with Alembic, PostgreSQL, Docker Compose. Packages are managed with uv. Owner: Farhan Naeem.
 There is no front end in this project.
 
 ## Read in this order at the start of a session
@@ -49,6 +49,7 @@ Layers: `api` calls `services`, which calls `agent`, which uses `tools`, `policy
 * No secrets in code or git. `.env`, `.env.*` and `.mcp.json` stay git ignored. Never echo their contents.
 
 ## Environment notes
+* Use uv for everything about packages: `uv add <package>`, `uv add --dev <package>`, `uv run <command>`. Do not call pip directly and do not create a requirements.txt. Dependencies live in `backend/pyproject.toml`.
 * Windows host. The default shell is PowerShell 5.1: no `&&`, no ternary operator. A Git Bash tool is also available for POSIX scripts.
 * The Spec Kit scripts are PowerShell only. Run them with the PowerShell tool, not Bash.
 * Do not hand edit `.claude/skills/` or `.agents/skills/`. Spec Kit generates and checksums them in `.specify/integrations/claude.manifest.json`.
