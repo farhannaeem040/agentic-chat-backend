@@ -19,6 +19,9 @@ Build the foundation in five tiny slices. After each slice the app still runs, s
 ## Slice 1b2: JSON logs and request id
 * BASE-3 (rest): Logs are JSON. Every response carries `X-Request-ID` and the same id is in the log line.
 
+## Slice 1b3: Daily log file
+* BASE-9: Every log line is also written to a file named `logs/app-YYYY-MM-DD.log`, using the UTC date. A new file starts on the first line of a new day. The same JSON line goes to the console and the file, through the same helper, so the no-leak rule still holds. The `logs/` folder is not in git.
+
 ## Slice 1c: Database, in four small steps
 * 1c1 Postgres in Docker: BASE-6, a `docker-compose.yml` with PostgreSQL only. Run: `docker compose up -d`. The app still runs with `uv run`.
 * 1c2 Connect and readyz: the app connects to PostgreSQL. BASE-2: `GET /readyz` fails when the database is down.
