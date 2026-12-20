@@ -54,7 +54,7 @@ uv run pytest
 
 All tests pass, including:
 - the unchanged tests from features 1a, 1b and 1b2
-- the new `test_daily_log_file.py`, covering the file name/content and day-boundary rollover, the
+- the new `test_log_file.py`, covering the file name/content and day-boundary rollover, the
   no-leak rule holding for the file, and an unwritable `LOG_DIR` not stopping the app
 
 ## Done when

@@ -11,7 +11,8 @@
 #                 "message": "GET /healthz 200", "request_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
 import json  # json = turns the per-line dict into one JSON string, e.g. '{"level": "INFO"}'
 import logging  # logging = the standard library module used for all log output in this app
-from datetime import datetime, timezone  # datetime/timezone = build an ISO 8601 UTC time string
+import os  # os = creates the log folder and joins its path with the file name
+from datetime import date, datetime, timezone  # date/datetime/timezone = build an ISO 8601 UTC time string
 
 logger = logging.getLogger("app")  # logger = the one logger this app writes to, named "app"
 
@@ -30,12 +31,46 @@ class JsonFormatter(logging.Formatter):  # JsonFormatter = turns one LogRecord i
         return json.dumps(payload)  # one line of JSON, e.g. '{"time": "...", "level": "INFO", ...}'
 
 
-def setup_logging() -> None:
+class DailyFileHandler(logging.Handler):  # DailyFileHandler = also writes each JSON line to a daily file
+    def __init__(self, log_dir: str) -> None:
+        super().__init__()  # sets up the base Handler (level, lock, formatter slot)
+        self.log_dir = log_dir  # log_dir = e.g. "logs" or "custom-logs"
+        self._current_date: date | None = None  # _current_date = e.g. date(2026, 12, 20); None until the first line
+        self._file = None  # _file = the currently open file object, or None if nothing is open
+
+    def emit(self, record: logging.LogRecord) -> None:
+        try:
+            # record_date = e.g. date(2026, 12, 20), the UTC calendar day this record belongs to
+            record_date = datetime.fromtimestamp(record.created, tz=timezone.utc).date()
+            if record_date != self._current_date:  # a new day (or the very first line) needs a new file
+                self.close()  # close yesterday's file, if one is open
+                os.makedirs(self.log_dir, exist_ok=True)  # create the folder, e.g. "logs", if missing
+                path = os.path.join(self.log_dir, f"app-{record_date.isoformat()}.log")  # path = e.g. "logs/app-2026-12-20.log"
+                self._file = open(path, mode="a", encoding="utf-8")  # append mode, utf-8, e.g. opens "logs/app-2026-12-20.log"
+                self._current_date = record_date  # remember which day this open file belongs to
+            self._file.write(self.format(record) + "\n")  # one JSON line, e.g. '{"time": "...", ...}\n'
+            self._file.flush()  # flush = makes the line visible on disk right away
+        except Exception:
+            return  # a file problem (bad LOG_DIR, full disk, ...) never reaches the console or the caller
+
+    def close(self) -> None:
+        if self._file is not None:  # only act if a file is actually open
+            self._file.close()  # close = release the OS file handle
+        self._file = None  # _file = None, so the next emit() knows to open a fresh one
+        self._current_date = None  # _current_date = None, so the next emit() always re-evaluates the day
+
+
+def setup_logging(log_dir: str = "logs") -> None:
+    # log_dir = e.g. "logs"; where DailyFileHandler below writes app-YYYY-MM-DD.log files
     logger.setLevel(logging.INFO)  # level=INFO = the lowest level this app will emit
-    if not logger.handlers:  # only add a handler the first time, so calling this twice is safe
-        handler = logging.StreamHandler()  # handler = writes each formatted line to the console
-        handler.setFormatter(JsonFormatter())  # every line through this handler becomes JSON
-        logger.addHandler(handler)  # attach the one handler to the "app" logger
+    if not any(isinstance(h, logging.StreamHandler) for h in logger.handlers):
+        stream_handler = logging.StreamHandler()  # stream_handler = writes each formatted line to the console
+        stream_handler.setFormatter(JsonFormatter())  # every line through this handler becomes JSON
+        logger.addHandler(stream_handler)  # attach the console handler to the "app" logger
+    if not any(isinstance(h, DailyFileHandler) for h in logger.handlers):
+        file_handler = DailyFileHandler(log_dir)  # file_handler = e.g. DailyFileHandler("logs")
+        file_handler.setFormatter(JsonFormatter())  # the same JSON line goes to the console and the file
+        logger.addHandler(file_handler)  # attach the file handler to the "app" logger
     logger.info("app startup", extra={"request_id": ""})  # request_id="" — no request exists yet
 
 

@@ -107,7 +107,7 @@ backend/
     ├── test_config.py             # unchanged (feature 1b)
     ├── test_logging.py            # unchanged (feature 1b2)
     ├── test_request_id.py         # unchanged (feature 1b2)
-    └── test_daily_log_file.py     # NEW: three tests — file name/content plus the day-boundary
+    └── test_log_file.py           # NEW: three tests — file name/content plus the day-boundary
                                     #      rollover; the no-leak rule holding for the file; an
                                     #      unwritable LOG_DIR still letting the app start and log
                                     #      to the console

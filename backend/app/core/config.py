@@ -16,3 +16,8 @@ class Settings(BaseSettings):  # Settings = the one object holding all of the ap
     app_env: Literal["local", "test", "prod"] = Field(
         validation_alias="APP_ENV"  # validation_alias = "APP_ENV", so a missing-value error names APP_ENV
     )  # app_env = e.g. "local"; required, so building Settings() without it raises an error naming APP_ENV
+
+    log_dir: str = Field(
+        default="logs",  # default = "logs", used when LOG_DIR is not set
+        validation_alias="LOG_DIR",  # validation_alias = "LOG_DIR", the env var name for this setting
+    )  # log_dir = e.g. "logs" or "custom-logs"; optional, so a missing LOG_DIR never stops the app

@@ -1,6 +1,7 @@
 # Secrets and local config
 .env
 .env.*
+!**/.env.example
 .mcp.json
 
 # Python
@@ -19,3 +20,7 @@ Thumbs.db
 
 # Docker data
 pgdata/
+
+# Daily log files (feature 1b3)
+logs/
+backend/logs/
