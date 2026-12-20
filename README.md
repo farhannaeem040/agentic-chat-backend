@@ -1,1 +1,96 @@
 # agentic-chat-backend
+
+A backend only chat server. Every request is planned, then run step by step with permission checks, human approval for writes, failure handling and a final output check. Python, FastAPI and LangGraph, with packages managed by uv.
+
+The design is in `docs/overview.md`. The order of work is in `docs/roadmap.md`. The current state is in `docs/status.md`.
+
+## Quick start
+
+You need Python 3.12 or newer and [uv](https://docs.astral.sh/uv/) installed.
+
+1. Open a terminal in the `backend` folder.
+2. Install the packages:
+   ```
+   uv sync
+   ```
+3. Start the app:
+   ```
+   uv run uvicorn app.main:app --reload
+   ```
+4. Open `http://localhost:8000/healthz` in a browser. You should see:
+   ```
+   {"status": "ok"}
+   ```
+5. Stop the app with `Ctrl+C`.
+
+## Run the tests
+
+From the `backend` folder:
+
+```
+uv run pytest
+```
+
+## Debug in VS Code
+
+The project includes a debug setup in `.vscode/launch.json`. That folder is ignored by git, so on a new machine create the file again from the example at the end of this section.
+
+1. Open the repo root (`agentic-chat-backend`) as the VS Code folder, not `backend`. The debug setup uses `${workspaceFolder}/backend`.
+2. Install the Python extension in VS Code.
+3. Install the packages with `uv sync` in the `backend` folder.
+4. Press `Ctrl+Shift+P`, choose **Python: Select Interpreter**, then pick `backend\.venv\Scripts\python.exe`.
+5. Open `backend/app/api/health.py` and click in the gutter beside a line to set a breakpoint (a red dot).
+6. Press `F5`, or open **Run and Debug** (`Ctrl+Shift+D`) and click the green arrow beside "Debug API (uvicorn)".
+7. Open `http://localhost:8000/healthz` in a browser. VS Code stops on your breakpoint.
+   * `F10` steps over a line.
+   * `F11` steps into a function.
+   * `F5` continues.
+8. Stop with `Shift+F5`.
+
+The debug setup does not use `--reload`, because reload starts a second process and breakpoints then behave unreliably.
+
+### Debug a test
+
+1. Press `Ctrl+Shift+P`, choose **Python: Configure Tests**, then pick pytest and the `backend/tests` folder.
+2. Open the Testing panel and click the bug icon beside a test to run it with breakpoints.
+
+### If something fails
+
+* "No module named uvicorn": the wrong interpreter is selected. Repeat step 4.
+* "Could not import app.main": the folder is not the repo root, or `cwd` in `launch.json` was changed.
+* Port 8000 is already in use: close any other uvicorn terminal that is still running.
+
+### The `launch.json` file
+
+```jsonc
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Name shown in the Run and Debug dropdown
+      "name": "Debug API (uvicorn)",
+      "type": "debugpy",
+      "request": "launch",
+      // Same as: uvicorn app.main:app
+      "module": "uvicorn",
+      "args": ["app.main:app", "--port", "8000"],
+      // Run from backend/ so "app.main" and the .env file are found
+      "cwd": "${workspaceFolder}/backend",
+      // Debug level logging, allowed because APP_ENV is development
+      "env": { "APP_ENV": "development", "LOG_LEVEL": "DEBUG" },
+      // Show app output in the Debug Console
+      "console": "integratedTerminal"
+    }
+  ]
+}
+```
+
+`APP_ENV` and `LOG_LEVEL` take effect once feature 1b (config and logging) is built. Until then the app ignores them.
+
+## Coming in later features
+
+These commands do not work yet. They are listed in `docs/roadmap.md` and `docs/nodes/01-project-base.md`.
+
+* Feature 1c: `docker compose up --build` starts the app and PostgreSQL.
+* Feature 1d: `POST /api/v1/chat` returns a fixed reply through the whole graph.
+* Feature 1e: one command runs every test offline.
