@@ -42,7 +42,7 @@ Expected: every existing test still passes, plus the one new to this feature:
 4. **Create the tables inside the container**
 
    ```sh
-   docker compose exec app uv run alembic upgrade head
+   docker compose exec app alembic upgrade head
    ```
 
    Expected: succeeds. If the tables already existed from a host run, this is a no-op, per 1c3's
