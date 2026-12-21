@@ -1,0 +1,7 @@
+# 0007: No clever Python idioms, even if the plain form is longer
+
+**Decision:** When a plain, explicit form and a clever, idiomatic Python one both do the same job, the code uses the plain one — a `for` loop over `range(len(...))`, not `zip()` built from a self-offset slice; no tuple-unpacking of more than one value in a `for` clause; a plain `for`/`if` loop, not a list, dict or set comprehension; no `lambda`; no walrus operator (`:=`); no metaprogramming. Line count is never a reason to pick the clever form (Constitution Principle 8, amended to v1.1.0).
+
+**Why:** The project's own rule is that code must be readable by a normal C# developer, not a Python specialist. A real example made this concrete: `backend/app/agent/graph.py`'s `build_graph()` chained the eleven main-path nodes with `for (name, _), (next_name, _) in zip(NODES, NODES[1:]):` — a one-liner combining `zip` over an offset slice with nested tuple-unpacking and `_` placeholders. `/speckit-converge` flagged it as a CRITICAL finding against Principle 8, and it was rewritten as a plain indexed loop (`for i in range(len(NODES) - 1): ...`) with no change in behavior.
+
+**What it means:** Code review (human or an agent's own `/speckit-converge` pass) treats a clever construct like the ones listed above as a defect to fix, not a style preference, even where it would be shorter. See `.specify/memory/constitution.md` Principle 8 for the full, current wording.
