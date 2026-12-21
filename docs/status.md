@@ -152,7 +152,7 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
   to fix a layer violation, and no new package was added.
 
 ## Next step
-1. Start feature 2 (Gateway) with `/speckit-specify`.
+1. Start feature 2a (read a token) with `/speckit-specify`.
 
 ## Open questions
 * Compare to plan: should it run before the tool runs (stops a wrong call) or after (as the picture

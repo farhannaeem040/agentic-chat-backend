@@ -21,3 +21,9 @@ Token with `sub = "cus_8812"` and `role = "customer"` gives `user_id = "cus_8812
 
 ## Tests
 Valid token, expired token, wrong signature, no token, the 21st request in a minute, and a body that tries to set `user_id` (ignored).
+
+## Slices
+* 2a: Read a token. GW-1 and the refusal part of GW-2, as one plain function. No route changes.
+* 2b: Protect the chat route. GW-2 as a 401 response, GW-5. The placeholder `anonymous` user in the chat service is replaced here.
+* 2c: Rate limit. GW-3.
+* GW-4 stays in feature 15.
