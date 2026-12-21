@@ -60,9 +60,13 @@ class DailyFileHandler(logging.Handler):  # DailyFileHandler = also writes each 
         self._current_date = None  # _current_date = None, so the next emit() always re-evaluates the day
 
 
-def setup_logging(log_dir: str = "logs") -> None:
+def setup_logging(log_dir: str = "logs", app_env: str = "prod") -> None:
     # log_dir = e.g. "logs"; where DailyFileHandler below writes app-YYYY-MM-DD.log files
-    logger.setLevel(logging.INFO)  # level=INFO = the lowest level this app will emit
+    # app_env = e.g. "local", "test" or "prod"; default "prod" keeps every old bare call's behavior
+    if app_env in ("local", "test"):  # app_env="local" or app_env="test" -> level=DEBUG
+        logger.setLevel(logging.DEBUG)  # level=DEBUG = also emits log_message_for_debug's own line
+    else:  # app_env="prod" (or anything else) -> level=INFO, the old, unconditional behavior
+        logger.setLevel(logging.INFO)  # level=INFO = the lowest level this app will emit
     if not any(isinstance(h, logging.StreamHandler) for h in logger.handlers):
         stream_handler = logging.StreamHandler()  # stream_handler = writes each formatted line to the console
         stream_handler.setFormatter(JsonFormatter())  # every line through this handler becomes JSON
@@ -87,3 +91,20 @@ def log_database_not_ready(error_class: str) -> None:
     logger.warning("database not ready: %s", error_class, extra={"request_id": ""})
     # one fixed-shape log line, e.g. "database not ready: OperationalError"; request_id="" — no
     # request_id is threaded through here since database_is_up() is called outside any one request
+
+
+# log_message_for_debug is the only function in this project with a free-text parameter (every other
+# log line above takes facts only: a method, a path, a status code, a class name). It exists so a
+# developer running the project locally can see what a caller actually said, feature 1d3's one
+# allowed exception to the no-leak rule, and the prod check below is why that exception is still
+# safe: it is the first thing this function does, before the logger is touched at all, so a message
+# can never reach a log line while app_env="prod" — however the ambient log level is set elsewhere.
+# Feature 3 (docs/nodes/03-check-input.md's "Follow up from feature 1d3" note) must move the one
+# place that calls this function so it passes the masked text, once card masking exists there,
+# instead of the raw text this function receives today.
+def log_message_for_debug(message: str, app_env: str) -> None:
+    # message = e.g. "refund the extra payment for invoice INV-1043" — the caller's own free text
+    # app_env = e.g. "local", "test" or "prod"
+    if app_env not in ("local", "test"):  # app_env="prod" or a typo like "production" -> stop here
+        return  # returns nothing; no logger call happened; this line is this function's first check
+    logger.debug(message, extra={"request_id": ""})  # e.g. one DEBUG line carrying message in full

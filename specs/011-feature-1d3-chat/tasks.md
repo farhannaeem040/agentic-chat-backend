@@ -26,7 +26,7 @@ All paths are relative to `backend/`. Run every `uv` command from `backend/`.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the new services package: add an empty `app/services/__init__.py` (matching every
+- [X] T001 Create the new services package: add an empty `app/services/__init__.py` (matching every
   other folder's empty `__init__.py`, e.g. `app/api/__init__.py`, `app/agent/__init__.py`).
   **Check**: `uv run python -c "import app.services"` runs with no error and no output.
 
@@ -41,7 +41,7 @@ the tests that prove its behavior (US3).
 **⚠️ CRITICAL**: T006 (`chat_service.py`) calls `log_message_for_debug`, so this phase must finish
 first.
 
-- [ ] T002 In `app/core/logging.py`, change `setup_logging`'s signature from `setup_logging(log_dir:
+- [X] T002 In `app/core/logging.py`, change `setup_logging`'s signature from `setup_logging(log_dir:
   str = "logs") -> None` to `setup_logging(log_dir: str = "logs", app_env: str = "prod") -> None`.
   Replace the unconditional `logger.setLevel(logging.INFO)` with: `logging.DEBUG` when `app_env` is
   `"local"` or `"test"` (e.g. `app_env="local"` → `logging.DEBUG`), otherwise `logging.INFO` (e.g.
@@ -52,7 +52,7 @@ first.
   both files still passes (neither file is edited by this task; this proves the default preserves old
   behavior).
 
-- [ ] T003 In `app/core/logging.py`, add `log_message_for_debug(message: str, app_env: str) -> None`.
+- [X] T003 In `app/core/logging.py`, add `log_message_for_debug(message: str, app_env: str) -> None`.
   It returns immediately, writing nothing, when `app_env == "prod"` (e.g. `app_env="prod"` → no log
   line at all) — this check is the first thing the function does, before any logger call. Otherwise
   it writes `message` in full at `DEBUG` level through the existing `"app"` logger, with
@@ -65,7 +65,7 @@ first.
   **Check**: re-read the function and confirm the `app_env == "prod"` check is the function's first
   statement, before the logger is touched.
 
-- [ ] T004 In `backend/tests/test_logging.py`, add three tests: (1)
+- [X] T004 In `backend/tests/test_logging.py`, add three tests: (1)
   `test_setup_logging_sets_debug_for_local_and_test_env` — call `setup_logging(app_env="local")`,
   assert `logging.getLogger("app").level == logging.DEBUG`; repeat for `app_env="test"`; then call
   `setup_logging(app_env="prod")` and assert the level is `logging.INFO`. (2)
