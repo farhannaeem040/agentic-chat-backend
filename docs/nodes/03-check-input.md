@@ -21,3 +21,6 @@ The first safety check on the user's text. It hides card numbers and blocks obvi
 
 ## Tests
 Card with and without spaces, a number that fails Luhn (left alone), each injection phrase, a long message, and a log check that no message text appears at INFO.
+
+## Follow up from feature 1d3
+* Feature 1d3 adds one debug log line with the full message text, only when `APP_ENV` is `local` or `test` (never in `prod`). It logs the raw text, before this node runs. When this feature adds card masking, move that debug call so it logs the masked text, and add a test that a card number never reaches the log.
