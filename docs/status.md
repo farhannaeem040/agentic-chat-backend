@@ -91,10 +91,26 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
   instance, even though the graph's schema is the dataclass — every test reads `result["answer"]`,
   not `result.answer`. Nothing under `app/agent/` imports from `app/api/` or `app/db/`. No route,
   service, model call, tool, database access, second node or branch were added.
-* Next: 1d2 (all empty nodes), then 1d3 (chat route), then 1e (see `roadmap.md`).
+* Feature 1d2, All empty nodes, is done. `backend/app/agent/graph.py` is rebuilt around one plain,
+  ordered list, `NODES`, of `(name, function)` pairs: `check_input`, `context_builder`, `planner`,
+  `check_plan`, `executor`, `check_permission`, `run_tool`, `check_tool_result`, `compare_to_plan`,
+  `check_output`, then `reply_to_user` last — the whole main path from `docs/overview.md`'s picture,
+  in that exact order, with `build_graph()` looping over `NODES` to wire `START → ... → END` instead
+  of eleven separate `add_edge` calls. The ten new nodes each live in their own one-line file under
+  `backend/app/agent/nodes/`, each returning `{}` (an empty update, so `AgentState` passes through
+  unchanged) and each with a header comment naming the later feature that will fill it in (per
+  `docs/roadmap.md`: `check_input`→3, `context_builder`→4, `planner`/`check_plan`→6, `executor`→7,
+  `check_permission`→8, `run_tool`/`check_tool_result`→9, `compare_to_plan`→10, `check_output`→14).
+  `reply_to_user` is unchanged from feature 1d1. Three new/updated offline tests confirm: the
+  compiled graph's 13-entry node list (`__start__` + the eleven names + `__end__`) matches exactly,
+  in order; running `AgentState(message="hello")` through the full chain still returns the same
+  fixed answer and unchanged message, with every other field still at its 1d1 default; and each of
+  the ten new nodes, called alone, returns `{}`. No branch, condition, loop, route, service, model
+  call, tool, database access or new package was added.
+* Next: 1d3 (chat route), then 1e (see `roadmap.md`).
 
 ## Next step
-1. Start feature 1d2 (All empty nodes) with `/speckit-specify`.
+1. Start feature 1d3 (Chat route) with `/speckit-specify`.
 
 ## Open questions
 * Compare to plan: should it run before the tool runs (stops a wrong call) or after (as the picture

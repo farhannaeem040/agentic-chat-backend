@@ -19,7 +19,7 @@ Status values: not started, in progress, done.
 | 1c3 | Migrations and first tables | none yet | `nodes/01-project-base.md` | One Alembic command creates `threads`, `messages` and `runs`. | done |
 | 1c4 | App in Docker | none yet | `nodes/01-project-base.md` | `docker compose up --build` starts the app and PostgreSQL together. | done |
 | 1d1 | State and one node | Reply to user (empty) | `nodes/01-project-base.md` | One dataclass holds the state. A graph with one node runs and returns the fixed answer `Not built yet`. Test only, no route. | done |
-| 1d2 | All empty nodes | the 11 main path nodes, empty | `nodes/01-project-base.md` | The graph has the 11 main path nodes in a straight line, with the names from the picture. Each returns the state unchanged. The run still ends with the fixed answer. Branch nodes come with their own features. | not started |
+| 1d2 | All empty nodes | the 11 main path nodes, empty | `nodes/01-project-base.md` | The graph has the 11 main path nodes in a straight line, with the names from the picture. Each returns the state unchanged. The run still ends with the fixed answer. Branch nodes come with their own features. | done |
 | 1d3 | Chat route | none new | `nodes/01-project-base.md` | `POST /api/v1/chat` with the refund message returns `{"reply": "Not built yet"}` through a service and the whole graph. | not started |
 | 1e | Layer rules and test commands | none yet | `nodes/01-project-base.md` | A test fails if a layer imports what it should not. One command runs all tests offline. | not started |
 | 2 | Gateway | Gateway | `nodes/02-gateway.md` | A valid token gives a user id. A bad token gets 401. The 21st request in a minute gets 429. | not started |

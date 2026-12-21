@@ -1,12 +1,16 @@
 <!--
 Sync Impact Report
-Version change: unratified template to 1.0.0
-Modified principles: none (initial adoption)
-Added principles: 1. Spec First; 2. The Model Proposes, Code Decides; 3. Denied Stops, Writes Run Once;
-  4. Tool Results Are Data; 5. State Lives In Our Tables; 6. Free, Repeatable Tests; 7. Private By Default;
-  8. Simple And Readable; 9. Small Steps
-Added sections: Technology, Governance
-Removed sections: unused placeholder sections from the template (Section 2 Name, Section 3 Name) were not carried forward
+Version change: 1.0.0 to 1.1.0
+Modified principles: 8. Simple And Readable — materially expanded with an explicit list of
+  clever-Python constructs to avoid (zip() with a self-offset slice, nested tuple-unpacking in a
+  for clause, comprehensions, lambda, the walrus operator, metaprogramming) and an explicit
+  preference for a plain, longer form over a shorter clever one. Prompted by a real fix in feature
+  1d2 (010-all-empty-nodes): a zip(NODES, NODES[1:]) loop with nested tuple-unpacking in
+  build_graph() was flagged by /speckit-converge as violating this principle and rewritten as a
+  plain indexed for loop.
+Added principles: none
+Added sections: none
+Removed sections: none
 Templates requiring updates: none checked in this run
 Follow up TODOs: none
 -->
@@ -42,8 +46,14 @@ At INFO level and above, logs never contain message text, prompts or tool argume
 code or git.
 
 ### 8. Simple And Readable
-Code is as simple as possible and readable by a C# developer. A comment goes on each line that does
-something. Every API route starts with a header comment. Graph node files stay thin.
+Code is as simple as possible and readable by a normal C# developer who does not know Python's own
+idioms — not a Python specialist. A comment goes on each line that does something. Every API route
+starts with a header comment. Graph node files stay thin. When a plain, explicit form and a clever,
+idiomatic one both work, use the plain one, even if it takes more lines. In particular, prefer a
+plain indexed `for` loop over `zip()` built from a self-offset slice; never unpack more than one
+value in a `for` clause; prefer a plain `for` loop with an `if` over a list, dict or set
+comprehension; avoid `lambda`; avoid the walrus operator (`:=`); avoid metaprogramming. Line count
+never justifies a construct a C# developer would have to stop and puzzle over.
 
 ### 9. Small Steps
 One feature at a time, each with its tests. The refund example in docs/examples must keep passing.
@@ -58,4 +68,4 @@ Python, FastAPI, LangGraph, SQLAlchemy with Alembic, PostgreSQL and Docker Compo
 The constitution overrides other documents. A change needs a version bump and a note in
 docs/decisions. Every plan includes a Constitution Check.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-20
+**Version**: 1.1.0 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-21
