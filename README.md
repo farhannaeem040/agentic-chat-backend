@@ -62,6 +62,43 @@ The database address is built from the same settings as the app; the password is
 `alembic.ini`. See `specs/007-migrations-first-tables/quickstart.md` for the full manual check,
 including listing the tables with `psql`.
 
+## Run everything in Docker
+
+This starts the app and the database together, in containers. You do not need Python or `uv`
+installed for this — only Docker.
+
+1. Make sure Docker Desktop is running.
+2. If the app is already running on your computer (not in Docker), stop it first with `Ctrl+C`. It
+   uses the same port (8000) that Docker will use.
+3. Open a terminal in the `backend` folder.
+4. Build and start both containers:
+   ```
+   docker compose up --build
+   ```
+   The first time, this takes a minute or two. Wait until you see the app's log lines appear.
+5. Open `http://localhost:8000/healthz` in a browser. You should see:
+   ```
+   {"status": "ok"}
+   ```
+6. Open `http://localhost:8000/readyz` too. It should also say `{"status": "ok"}` — this means the
+   app, running in its own container, could reach the database in its container.
+7. The tables (from [Database migrations](#database-migrations)) are not created by this command on
+   their own. Create them, inside the running container, with:
+   ```
+   docker compose exec app alembic upgrade head
+   ```
+8. The app's log files still appear on your computer, in `backend/logs`, exactly as before — you
+   do not need to look inside the container to read them.
+9. When you are done, stop both containers:
+   ```
+   docker compose down
+   ```
+   Your data stays saved. Running `docker compose up --build` again brings it all back.
+
+You can still run the app the plain way (`uv run uvicorn app.main:app --reload`, from
+[Quick start](#quick-start)) at any time — this Docker way is just a second option, for when you
+want everything (app and database) running in containers, with nothing installed on your machine.
+
 ## Debug in VS Code
 
 The project includes a debug setup in `.vscode/launch.json`. That folder is ignored by git, so on a new machine create the file again from the example at the end of this section.
@@ -126,6 +163,5 @@ at `INFO` level.
 
 These commands do not work yet. They are listed in `docs/roadmap.md` and `docs/nodes/01-project-base.md`.
 
-* Feature 1c: `docker compose up --build` starts the app and PostgreSQL.
 * Feature 1d: `POST /api/v1/chat` returns a fixed reply through the whole graph.
 * Feature 1e: one command runs every test offline.
