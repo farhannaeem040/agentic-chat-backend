@@ -30,7 +30,7 @@ Build the foundation in five tiny slices. After each slice the app still runs, s
 
 ## Slice 1d: State and empty graph, in three small steps
 * 1d1 State and one node: BASE-5, the state is one dataclass: `user_id`, `message`, `context`, `plan`, `step_index`, `results`, `replan_count`, `status`, `answer`. A graph with one node (Reply to user) sets `answer` to `Not built yet`. A test runs the graph. No route yet.
-* 1d2 All empty nodes: BASE-4, the graph has one node per box on the picture, in a straight line, with the same names. Each empty node returns the state unchanged. Branches (Denied, Replan and others) arrive with their own features.
+* 1d2 All empty nodes: BASE-4, the graph has the 11 nodes of the main path, in a straight line, with the names from the picture: `check_input`, `context_builder`, `planner`, `check_plan`, `executor`, `check_permission`, `run_tool`, `check_tool_result`, `compare_to_plan`, `check_output`, `reply_to_user`. Each empty node returns the state unchanged, and `reply_to_user` still sets the fixed answer. Gateway, Model gateway and LLM are not graph nodes (they sit around the graph). The branch nodes (Denied, Say no and log it, Human approval, Recheck then write once, Sort the failure, Replan, Stop and hand over) arrive with their own features, together with their branches. The place of `compare_to_plan` follows the picture and may move in feature 10.
 * 1d3 Chat route: `POST /api/v1/chat` with `{"message": "..."}` returns a fixed reply, for example `{"reply": "Not built yet"}`. The route calls a service in `app/services/`, and the service runs the graph.
 
 ## Slice 1e: Layer rules and test commands

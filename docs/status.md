@@ -2,7 +2,7 @@
 
 Rewritten at the end of every session. Keep it under one page. Link to the roadmap for progress, do not copy it here.
 
-**Last updated:** 2026-12-20
+**Last updated:** 2026-12-21
 
 ## Where we are
 * Feature 1a, Run a web app, is done. `backend/` is a uv project (FastAPI + uvicorn, pytest +
@@ -78,10 +78,23 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
   `uv run uvicorn` on the host still works unchanged, with the database reachable at
   `127.0.0.1:${POSTGRES_PORT}` as before. No new routes, tables, login, production server setup,
   reverse proxy or CI were added.
-* Next: 1d1 to 1d3 (state, empty graph, chat route), then 1e (see `roadmap.md`).
+* Feature 1d1, State and one node, is done, opening slice 1d. `backend/app/agent/state.py` defines
+  one `@dataclass AgentState` with nine fields (`user_id`, `message`, `context`, `plan`,
+  `step_index`, `results`, `replan_count`, `status`, `answer`), every one with a plain default so
+  `AgentState()` always succeeds; the three collection fields (`context`, `plan`, `results`) use
+  `field(default_factory=...)`, not a plain `{}`/`[]`, so no two states ever share one mutable
+  collection. `backend/app/agent/nodes/reply_to_user.py` is the one thin node, returning
+  `{"answer": "Not built yet"}` and nothing else. `backend/app/agent/graph.py`'s `build_graph()`
+  wires a one-node `StateGraph(AgentState)` (`START → reply_to_user → END`) and compiles it with no
+  checkpointer, per `docs/decisions/0005-no-langgraph-checkpointer.md`. Checked directly by
+  installing `langgraph` 1.3.5 and running it: `invoke()` returns a plain `dict`, not an `AgentState`
+  instance, even though the graph's schema is the dataclass — every test reads `result["answer"]`,
+  not `result.answer`. Nothing under `app/agent/` imports from `app/api/` or `app/db/`. No route,
+  service, model call, tool, database access, second node or branch were added.
+* Next: 1d2 (all empty nodes), then 1d3 (chat route), then 1e (see `roadmap.md`).
 
 ## Next step
-1. Start feature 1d1 (State and one node) with `/speckit-specify`.
+1. Start feature 1d2 (All empty nodes) with `/speckit-specify`.
 
 ## Open questions
 * Compare to plan: should it run before the tool runs (stops a wrong call) or after (as the picture
