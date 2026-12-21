@@ -1,0 +1,37 @@
+# Workflow: Docker reads this file before sending the build context (everything in backend/) to the
+# daemon for `docker build` / `docker compose up --build`; every pattern below is left out of that
+# context entirely, so a COPY instruction in the Dockerfile can never copy it in, even by accident.
+# Returns: nothing — this file has no runtime effect, only a smaller, secret-free build context.
+# Sample input: a build run from backend/ with a real backend/.env present on disk.
+# Sample output: the built image contains no .env file and no copy of this repo's test suite.
+#
+# Note: each pattern's comment is on the line ABOVE it, not trailing on the same line — a .dockerignore
+# only treats a line as a comment when "#" is its very first character, so trailing "# ..." text would
+# otherwise become part of the pattern itself and silently stop it from matching anything.
+
+# .env = the one file that can hold a real secret (e.g. POSTGRES_PASSWORD); never baked into the image
+.env
+
+# .env.* = covers .env.example and any future variant (e.g. .env.local), so the whole family is excluded
+.env.*
+
+# .venv = the host's own virtualenv; the image builds its own via `uv sync` instead
+.venv
+
+# logs = host-only log files; the container writes its own under /app/logs (mounted back at runtime)
+logs
+
+# __pycache__ = compiled bytecode caches; always regenerated, never needed in the image
+__pycache__
+
+# .pytest_cache = pytest's own cache folder; irrelevant to a running app
+.pytest_cache
+
+# tests = the test suite; not needed to run the app, and --no-dev already skips its dependencies
+tests
+
+# .git = the whole repository history; large and never needed inside a running container
+.git
+
+# specs = this project's Spec Kit documents; planning material, not part of the running app
+specs

@@ -23,5 +23,22 @@ services:  # services = the containers this file can start
       timeout: 5s  # timeout = how long one check attempt may take before counting as failed
       retries: 10  # retries = how many failed checks in a row before Compose reports "unhealthy"
 
+  app:  # app = the FastAPI app, built from the Dockerfile beside this file
+    build: .  # build = builds from backend/Dockerfile using backend/ as the build context
+    depends_on:  # depends_on = controls start order
+      db:  # db = this service must be healthy first
+        condition: service_healthy  # service_healthy = wait for db's pg_isready healthcheck above, not just "started"
+    env_file: .env  # env_file = loads every other setting from backend/.env unchanged, e.g. POSTGRES_PASSWORD
+    environment:  # environment = overrides two values from .env, because this service runs inside the Compose network
+      # POSTGRES_HOST/POSTGRES_PORT win over whatever env_file loaded: inside Compose the database is reachable at
+      # the service name "db" on its container port "5432", never at the 127.0.0.1/custom port .env holds for
+      # running the app directly on the host (see research.md §3).
+      POSTGRES_HOST: db  # POSTGRES_HOST = "db", the db service's name on the Compose network, not 127.0.0.1
+      POSTGRES_PORT: "5432"  # POSTGRES_PORT = "5432", db's port inside the network, not whatever .env maps it to on the host
+    ports:  # ports = how the app is reachable from this machine
+      - "127.0.0.1:8000:8000"  # 127.0.0.1:8000:8000 = local machine only, matching the Dockerfile's EXPOSE 8000
+    volumes:  # volumes = shares the app's log folder with the host
+      - ./logs:/app/logs  # ./logs:/app/logs = backend/logs on the host maps to /app/logs in the container (WORKDIR /app + default LOG_DIR=logs)
+
 volumes:  # volumes = named volumes declared for use above
   pgdata:  # pgdata = managed by Docker itself, not a host folder; "docker volume ls" lists it

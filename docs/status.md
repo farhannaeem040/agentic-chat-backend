@@ -58,10 +58,30 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
   every `Settings` field's env var name against `backend/.env.example` and fails, naming the
   difference, if they ever drift apart. No row-reading/writing code, routes, app Dockerfile, login,
   or other tables were added — this feature only adds table structure.
-* Next: 1c4 (app in Docker), then 1d1 to 1d3 (state, empty graph, chat route), then 1e (see `roadmap.md`).
+* Feature 1c4, App in Docker, is done, closing slice 1c. `backend/Dockerfile` (single stage) builds
+  from `python:3.12-slim`, copies `uv` in from `ghcr.io/astral-sh/uv:0.13.4`, runs
+  `uv sync --frozen --no-dev` before copying the rest of the source (so the dependency layer is
+  cached), and starts `uvicorn app.main:app --host 0.0.0.0 --port 8000`. `backend/.dockerignore`
+  keeps `.env`, `.env.*`, `.venv`, `logs`, caches, `tests`, `.git` and `specs` out of the build
+  context — a comment on each pattern must sit on the line *above* it, since `.dockerignore` (like
+  the Dockerfile's own `ENV` lines) treats a trailing `# ...` as part of the pattern, not a comment,
+  which silently broke the `.env` exclusion until caught by the new offline test and fixed.
+  `backend/docker-compose.yml` gained a second service, `app`: `build: .`, `depends_on: db:
+  condition: service_healthy`, `env_file: .env` with `POSTGRES_HOST`/`POSTGRES_PORT` overridden to
+  `db`/`5432` underneath (so the container always reaches the database over the Compose network
+  regardless of the host-facing values in `.env`), port published on `127.0.0.1:8000` only, and
+  `./logs:/app/logs` bind-mounted so daily log files are readable from the host. A new offline test,
+  `test_dockerignore.py`, asserts `.dockerignore` exists and lists a line that is exactly `.env`.
+  Manually verified: `docker compose up --build` brings up both containers in the right order;
+  `/healthz` and `/readyz` both succeed through the container; `docker compose exec app alembic
+  upgrade head` creates the tables from 1c3; the three tables survive a `down`/`up` cycle; and
+  `uv run uvicorn` on the host still works unchanged, with the database reachable at
+  `127.0.0.1:${POSTGRES_PORT}` as before. No new routes, tables, login, production server setup,
+  reverse proxy or CI were added.
+* Next: 1d1 to 1d3 (state, empty graph, chat route), then 1e (see `roadmap.md`).
 
 ## Next step
-1. Start feature 1c4 (App in Docker) with `/speckit-specify`.
+1. Start feature 1d1 (State and one node) with `/speckit-specify`.
 
 ## Open questions
 * Compare to plan: should it run before the tool runs (stops a wrong call) or after (as the picture
