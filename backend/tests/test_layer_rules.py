@@ -43,8 +43,9 @@ def layer_of(file_relpath: str) -> str | None:
     return parts[0]  # the first folder name, e.g. "api" or "agent"
 
 
-def imports_in_file(file_path: pathlib.Path) -> list[str]:
+def imports_in_file(file_path: pathlib.Path, package_prefix: str) -> list[str]:
     # file_path = e.g. Path(".../backend/app/api/ready.py")
+    # package_prefix = e.g. "app"; used to catch the form "from app import db"
     source_text = file_path.read_text()  # source_text = the file's full text
     tree = ast.parse(source_text, filename=str(file_path))  # tree = the parsed syntax tree
     imported_modules: list[str] = []  # imported_modules = every dotted import path found below
@@ -57,6 +58,11 @@ def imports_in_file(file_path: pathlib.Path) -> list[str]:
             # node = e.g. "from app.db.check import database_is_up"
             if node.module is not None:
                 imported_modules.append(node.module)  # node.module = e.g. "app.db.check"
+            if node.module == package_prefix:
+                # node = e.g. "from app import db": the layer name is in the imported names, not in
+                # node.module, so without this a forbidden import in this form would slip through
+                for alias in node.names:
+                    imported_modules.append(package_prefix + "." + alias.name)  # e.g. "app.db"
     return imported_modules  # e.g. ["fastapi", "app.db.check"]
 
 
@@ -74,7 +80,7 @@ def find_layer_violations(root_dir: str, package_prefix: str) -> list[tuple[str,
         importer_layer = layer_of(file_relpath)  # importer_layer = e.g. "api", or None for main.py
         if importer_layer is None:
             continue  # a root-level file (e.g. main.py) is exempt; check the next file
-        for imported_module in imports_in_file(file_path):
+        for imported_module in imports_in_file(file_path, package_prefix):
             # imported_module = e.g. "fastapi" or "app.db.check"
             prefix = package_prefix + "."  # prefix = e.g. "app."
             if not imported_module.startswith(prefix):
@@ -121,5 +127,18 @@ def test_checker_detects_a_planted_bad_import() -> None:
         fake_file.write_text("from app.agent.graph import build_graph\n")
         violations = find_layer_violations(temp_dir, "app")  # violations = what the checker found
         assert violations == [("api/bad.py", "app.agent.graph")]  # exactly the one planted import
+    finally:
+        shutil.rmtree(temp_dir)  # always clean up the temp folder, even if the assertion fails
+
+
+def test_checker_detects_from_app_import_form() -> None:
+    temp_dir = tempfile.mkdtemp()  # temp_dir = a fresh, empty folder, outside backend/app
+    try:
+        fake_api_dir = pathlib.Path(temp_dir) / "api"  # fake_api_dir = temp_dir/api
+        fake_api_dir.mkdir()  # creates that one folder
+        fake_file = fake_api_dir / "bad2.py"  # fake_file = temp_dir/api/bad2.py
+        fake_file.write_text("from app import agent\n")  # api -> agent, written in the "from app import" form
+        violations = find_layer_violations(temp_dir, "app")  # violations = what the checker found
+        assert violations == [("api/bad2.py", "app.agent")]  # this form must be caught too
     finally:
         shutil.rmtree(temp_dir)  # always clean up the temp folder, even if the assertion fails
