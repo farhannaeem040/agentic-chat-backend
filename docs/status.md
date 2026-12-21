@@ -129,8 +129,30 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
   the real route, plus 4 new direct-call tests on `log_message_for_debug` and `setup_logging`
   themselves. No login, database access, model call, tool, streaming or other route was added.
 
+* Feature 1e, Layer rules and test commands, is done, closing slice 1e. A new offline test,
+  `backend/tests/test_layer_rules.py`, scans every `.py` file under `backend/app/` with Python's
+  own `ast` module (not text matching — a text-based check in feature 1d3 had already produced
+  one false positive from a comment, so `ast` was chosen to parse only real import statements)
+  and fails, naming the file and the forbidden import, when a layer imports something CLAUDE.md
+  does not allow: `api → services`/`core`, `services → agent`/`core`, `agent →
+  tools`/`policy`/`safety`/`llm`/`core`, and only `db` may import `db`. A file's layer comes
+  purely from its own folder path, so `agent/nodes/*.py` is covered automatically and the rule
+  will cover `tools/`, `policy/`, `safety/`, `llm/` the moment a later feature creates them, with
+  no change to this file; `main.py` (no subfolder) is exempt, since it is the composition root.
+  One file already broke the rule before this feature existed: `app/api/ready.py` imports
+  `app/db/check.py` directly (added in feature 1c2). That import is not changed here; instead it
+  is carried forward as one explicit, commented entry in the new file's `KNOWN_EXCEPTIONS` list,
+  naming the file and the import, so the checker still finds it every run and the full suite
+  still passes — the file is never silently skipped or silently fixed. A second test in the same
+  file proves the checker logic itself works, independent of today's code: it plants a fake file
+  with a forbidden import into a throwaway temp folder and asserts the same scanning function
+  reports it. `CLAUDE.md` and `README.md` both now state the one command that already ran the
+  whole suite offline, `uv run pytest` from `backend/` — no database, no model provider; the full
+  suite is 61 tests (59 from before this feature, plus these 2 new ones). No app code was changed
+  to fix a layer violation, and no new package was added.
+
 ## Next step
-1. Start feature 1e (layer rules and test commands) with `/speckit-specify`.
+1. Start feature 2 (Gateway) with `/speckit-specify`.
 
 ## Open questions
 * Compare to plan: should it run before the tool runs (stops a wrong call) or after (as the picture

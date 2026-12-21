@@ -24,6 +24,7 @@ If a file in this list does not exist yet, skip it. Do not create it unless the 
 * Work on one feature at a time. Read and approve each generated file before the next step.
 * Before finishing a task, update `docs/status.md`.
 * Feature files land in `specs/NNN-short-name/`, created by `.specify/scripts/powershell/create-new-feature.ps1`. Spec Kit here does not create git branches.
+* Run the whole test suite, offline, with `uv run pytest` from the `backend` folder. No database and no model provider is needed for any test in this project.
 
 ## Code style: simple first (very important)
 * As simple as possible. Do not add a layer, pattern, abstraction or dependency unless the current task needs it.
