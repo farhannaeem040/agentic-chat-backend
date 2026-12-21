@@ -107,10 +107,30 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
   fixed answer and unchanged message, with every other field still at its 1d1 default; and each of
   the ten new nodes, called alone, returns `{}`. No branch, condition, loop, route, service, model
   call, tool, database access or new package was added.
-* Next: 1d3 (chat route), then 1e (see `roadmap.md`).
+* Feature 1d3, Chat route, is done, closing slice 1d. `backend/app/api/chat.py` adds `POST
+  /api/v1/chat`: a `ChatRequest` (`message`, `min_length=1`, `max_length=4000`,
+  `extra="forbid"` so a caller can never add their own `user_id`) and a `ChatResponse` (`reply`).
+  The route holds no logic of its own; it calls one new function, `run_chat()`, in
+  `backend/app/services/chat_service.py` (a new folder), which builds `_compiled_graph` once at
+  module import (not per request), builds `AgentState(user_id="anonymous", message=message)` (the
+  placeholder user id, until feature 2 adds login), invokes the graph, and returns
+  `result["answer"]` — still `"Not built yet"`. `app/main.py` registers the route and now passes
+  `settings.app_env` into `setup_logging()`. The clarified, environment-gated debug line lives in
+  `app/core/logging.py`: `setup_logging(log_dir, app_env)` sets the `"app"` logger to `DEBUG` only
+  for `app_env` `"local"`/`"test"` (anything else, including a typo, falls through to `INFO`), and
+  the new `log_message_for_debug(message, app_env)` is the one function in the project with a
+  free-text parameter — its `if app_env not in ("local", "test"): return` is the first line, before
+  the logger is touched, so a message can never reach a log line in production, regardless of the
+  ambient log level; a comment on it says feature 3 must move this call to log the masked text, not
+  the raw text, once card masking exists (`docs/nodes/03-check-input.md`). 16 new offline tests
+  cover the success path, all four invalid-input shapes (empty/missing/over-length/extra field,
+  each with `X-Request-ID` checked on a rejection too), the graph-built-once and
+  no-agent-import structural checks, and all three debug-log level/environment combinations through
+  the real route, plus 4 new direct-call tests on `log_message_for_debug` and `setup_logging`
+  themselves. No login, database access, model call, tool, streaming or other route was added.
 
 ## Next step
-1. Start feature 1d3 (Chat route) with `/speckit-specify`.
+1. Start feature 1e (layer rules and test commands) with `/speckit-specify`.
 
 ## Open questions
 * Compare to plan: should it run before the tool runs (stops a wrong call) or after (as the picture

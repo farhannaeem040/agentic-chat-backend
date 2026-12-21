@@ -91,7 +91,7 @@ proving the route, the one service function, and the existing graph are wired to
 **Independent Test**: Send the refund-dispute message to the endpoint and confirm a 200 reply
 carrying `{"reply": "Not built yet"}` and an `X-Request-ID` header.
 
-- [ ] T005 [P] [US1] Add `ChatRequest`, `ChatResponse`, and the route to `app/api/chat.py`.
+- [X] T005 [P] [US1] Add `ChatRequest`, `ChatResponse`, and the route to `app/api/chat.py`.
   `ChatRequest.message: str` with `Field(min_length=1, max_length=4000)` — quoting data-model.md's
   constraints verbatim — and `model_config = ConfigDict(extra="forbid")`, so any field besides
   `message` (e.g. a caller-supplied `"user_id": "me"`) is rejected. `ChatResponse.reply: str`. A
@@ -106,7 +106,7 @@ carrying `{"reply": "Not built yet"}` and an `X-Request-ID` header.
   exist until T006); re-read the file and confirm `min_length=1`, `max_length=4000`, and
   `extra="forbid"` are all present.
 
-- [ ] T006 [P] [US1] Add `app/services/chat_service.py`. At module level: `_compiled_graph =
+- [X] T006 [P] [US1] Add `app/services/chat_service.py`. At module level: `_compiled_graph =
   build_graph()` (from `app.agent.graph`), built once, when this module is first imported — not
   per request (FR-008). `run_chat(message: str) -> str`: reads `app_env = Settings().app_env` fresh
   on every call (research.md §4 — a fresh `Settings()` each time, not cached alongside the graph, so
@@ -118,7 +118,7 @@ carrying `{"reply": "Not built yet"}` and an `X-Request-ID` header.
   **Check**: `uv run python -c "from app.services.chat_service import run_chat; print(run_chat('hi'))"`
   prints `Not built yet`.
 
-- [ ] T007 [US1] Wire the route into the app. In `app/main.py`: import `router as chat_router` from
+- [X] T007 [US1] Wire the route into the app. In `app/main.py`: import `router as chat_router` from
   `app.api.chat`; add `app.include_router(chat_router)` next to the existing `health_router` and
   `ready_router` lines; change the startup call from `setup_logging(settings.log_dir)` to
   `setup_logging(settings.log_dir, settings.app_env)` (so the real app's logger level follows
@@ -127,7 +127,7 @@ carrying `{"reply": "Not built yet"}` and an `X-Request-ID` header.
   **Check**: `uv run python -c "from app.main import app; print([r.path for r in app.routes])"`
   includes `/api/v1/chat` in the printed list.
 
-- [ ] T008 [US1] Create `backend/tests/test_chat_route.py` with the success-path tests:
+- [X] T008 [US1] Create `backend/tests/test_chat_route.py` with the success-path tests:
   `test_refund_message_returns_fixed_reply` — POST
   `{"message": "I was charged twice for invoice INV-1043, please refund the extra payment."}` to
   `/api/v1/chat`, assert status `200` and body `{"reply": "Not built yet"}` (FR-005, SC-001).
@@ -147,7 +147,7 @@ example a caller-supplied `user_id`) is rejected with 422 before the graph ever 
 **Independent Test**: Send each of the four invalid request shapes and confirm each returns 422
 with no reply generated.
 
-- [ ] T009 [US2] Add to `backend/tests/test_chat_route.py`: `test_empty_message_is_rejected` — POST
+- [X] T009 [US2] Add to `backend/tests/test_chat_route.py`: `test_empty_message_is_rejected` — POST
   `{"message": ""}`, assert `422` (data-model.md: `min_length=1`). `test_missing_message_is_rejected`
   — POST `{}`, assert `422` (spec.md Edge Cases: a missing field is rejected the same way as an
   empty one). In `test_empty_message_is_rejected` also assert the response has a non-empty
@@ -155,19 +155,19 @@ with no reply generated.
   **Check**: `uv run pytest tests/test_chat_route.py -k "empty_message or missing_message" -q` — both
   pass.
 
-- [ ] T010 [US2] Add `test_overlong_message_is_rejected` — POST a message of 4001 characters, assert
+- [X] T010 [US2] Add `test_overlong_message_is_rejected` — POST a message of 4001 characters, assert
   `422` (data-model.md: `max_length=4000`; FR-003). Add
   `test_message_at_length_limit_is_accepted` — POST a message of exactly 4000 characters, assert
   `200` (spec.md Edge Cases: exactly at the limit is accepted, only longer is rejected).
   **Check**: `uv run pytest tests/test_chat_route.py -k "overlong or length_limit" -q` — both pass.
 
-- [ ] T011 [US2] Add `test_extra_field_is_rejected` — POST
+- [X] T011 [US2] Add `test_extra_field_is_rejected` — POST
   `{"message": "hi", "user_id": "someone-else"}`, assert `422` and that no reply was generated
   (FR-004; spec.md Edge Cases: a caller-supplied user id is rejected outright, never used in place
   of the placeholder identity).
   **Check**: `uv run pytest tests/test_chat_route.py -k extra_field -q` — passes.
 
-- [ ] T011b [US2] Add two small structure tests to `backend/tests/test_chat_route.py`.
+- [X] T011b [US2] Add two small structure tests to `backend/tests/test_chat_route.py`.
   `test_graph_is_built_once` (FR-008): call `run_chat("hi")` twice, read
   `chat_service._compiled_graph` before and after, assert it is the same object (`is`).
   `test_route_file_does_not_import_agent` (FR-006, FR-007): read the text of `app/api/chat.py`
@@ -188,7 +188,7 @@ level.
 **Independent Test**: With `APP_ENV` patched per test, send a chat request containing distinctive
 text and check the captured log output at the right level.
 
-- [ ] T012 [US3] Add to `backend/tests/test_chat_route.py`:
+- [X] T012 [US3] Add to `backend/tests/test_chat_route.py`:
   `test_local_env_logs_message_once_at_debug_level` — `monkeypatch.setenv("APP_ENV", "local")`,
   `caplog.set_level(logging.DEBUG, logger="app")`, POST a message with distinctive text through
   `/api/v1/chat`, assert that text appears exactly once in `caplog.text` (spec.md US3 Acceptance
@@ -196,7 +196,7 @@ text and check the captured log output at the right level.
   **Check**: `uv run pytest tests/test_chat_route.py::test_local_env_logs_message_once_at_debug_level -q`
   passes.
 
-- [ ] T013 [US3] Add `test_local_env_message_never_appears_at_info_and_above` — same
+- [X] T013 [US3] Add `test_local_env_message_never_appears_at_info_and_above` — same
   `monkeypatch.setenv("APP_ENV", "local")`, but `caplog.set_level(logging.INFO)` (no `logger=`
   argument, matching the existing pattern in `tests/test_logging.py`), POST the same distinctive
   message, assert the text never appears in `caplog.text` (constitution Principle 7; FR-010's
@@ -205,7 +205,7 @@ text and check the captured log output at the right level.
   `uv run pytest tests/test_chat_route.py::test_local_env_message_never_appears_at_info_and_above -q`
   passes.
 
-- [ ] T014 [US3] Add `test_prod_env_message_never_appears_in_logs_even_at_debug_level` —
+- [X] T014 [US3] Add `test_prod_env_message_never_appears_in_logs_even_at_debug_level` —
   `monkeypatch.setenv("APP_ENV", "prod")`, `caplog.set_level(logging.DEBUG, logger="app")`, POST the
   same distinctive message through the real route, assert the text never appears anywhere in
   `caplog.text` (spec.md US3 Acceptance Scenario 1; SC-004's "in production" clause). This proves
@@ -221,20 +221,20 @@ text and check the captured log output at the right level.
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T015 [P] Update `docs/status.md`: record that feature 1d3 (chat route) is done — the route,
+- [X] T015 [P] Update `docs/status.md`: record that feature 1d3 (chat route) is done — the route,
   `chat_service.py`, and the environment-gated debug log all exist and are tested — and set the
   "Next step" line to the next feature per `docs/roadmap.md` (slice 1e: layer rules and test
   commands).
   **Check**: the file's "Next step" line names that next feature.
 
-- [ ] T016 [P] Update `docs/roadmap.md`: change the `1d3` row from "not started"/blank to "done".
+- [X] T016 [P] Update `docs/roadmap.md`: change the `1d3` row from "not started"/blank to "done".
   **Check**: `grep` (or a direct read) of the row confirms the new status.
 
-- [ ] T017 Run the whole test suite: `uv run pytest` from `backend/`.
+- [X] T017 Run the whole test suite: `uv run pytest` from `backend/`.
   **Check**: every test passes — every pre-existing test file, plus T004's three logging tests and
   T008–T014's chat-route tests.
 
-- [ ] T018 Walk through `specs/011-feature-1d3-chat/quickstart.md` by hand: start the app with `uv
+- [X] T018 Walk through `specs/011-feature-1d3-chat/quickstart.md` by hand: start the app with `uv
   run uvicorn app.main:app --reload`; POST the refund message and confirm `{"reply": "Not built
   yet"}` plus an `X-Request-ID` header; POST the three 422 cases (missing/empty message, oversized
   message, extra field); with `APP_ENV=local` confirm a DEBUG line containing the message appears
