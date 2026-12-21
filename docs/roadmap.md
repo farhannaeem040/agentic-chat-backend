@@ -21,7 +21,7 @@ Status values: not started, in progress, done.
 | 1d1 | State and one node | Reply to user (empty) | `nodes/01-project-base.md` | One dataclass holds the state. A graph with one node runs and returns the fixed answer `Not built yet`. Test only, no route. | done |
 | 1d2 | All empty nodes | the 11 main path nodes, empty | `nodes/01-project-base.md` | The graph has the 11 main path nodes in a straight line, with the names from the picture. Each returns the state unchanged. The run still ends with the fixed answer. Branch nodes come with their own features. | done |
 | 1d3 | Chat route | none new | `nodes/01-project-base.md` | `POST /api/v1/chat` with the refund message returns `{"reply": "Not built yet"}` through a service and the whole graph. | done |
-| 1e | Layer rules and test commands | none yet | `nodes/01-project-base.md` | A test fails if a layer imports what it should not. One command runs all tests offline. | not started |
+| 1e | Layer rules and test commands | none yet | `nodes/01-project-base.md` | A test fails if a layer imports what it should not. One command runs all tests offline. | done |
 | 2 | Gateway | Gateway | `nodes/02-gateway.md` | A valid token gives a user id. A bad token gets 401. The 21st request in a minute gets 429. | not started |
 | 3 | Check input | Check input | `nodes/03-check-input.md` | A card number is masked before anything is stored. "Ignore your rules" is blocked with a plain message. | not started |
 | 4 | Context builder | Context builder | `nodes/04-context-builder.md` | For `cus_8812` the context holds the system prompt, recent history and only the tools that role may use. | not started |

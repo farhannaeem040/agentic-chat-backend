@@ -164,4 +164,3 @@ at `INFO` level.
 These commands do not work yet. They are listed in `docs/roadmap.md` and `docs/nodes/01-project-base.md`.
 
 * Feature 1d: `POST /api/v1/chat` returns a fixed reply through the whole graph.
-* Feature 1e: one command runs every test offline.
