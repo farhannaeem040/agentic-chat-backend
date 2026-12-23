@@ -22,7 +22,7 @@ Status values: not started, in progress, done.
 | 1d2 | All empty nodes | the 11 main path nodes, empty | `nodes/01-project-base.md` | The graph has the 11 main path nodes in a straight line, with the names from the picture. Each returns the state unchanged. The run still ends with the fixed answer. Branch nodes come with their own features. | done |
 | 1d3 | Chat route | none new | `nodes/01-project-base.md` | `POST /api/v1/chat` with the refund message returns `{"reply": "Not built yet"}` through a service and the whole graph. | done |
 | 1e | Layer rules and test commands | none yet | `nodes/01-project-base.md` | A test fails if a layer imports what it should not. One command runs all tests offline. | done |
-| 2a | Read a token | Gateway | `nodes/02-gateway.md` | A valid token gives user id `cus_8812` and role `customer`. A missing, expired or wrongly signed token is refused by a plain function. | not started |
+| 2a | Read a token | Gateway | `nodes/02-gateway.md` | A valid token gives user id `cus_8812` and role `customer`. A missing, expired or wrongly signed token is refused by a plain function. | done |
 | 2b | Protect the chat route | Gateway | `nodes/02-gateway.md` | The chat route needs a valid token. A bad or missing token gets 401 with a plain message. The user id comes only from the token. | not started |
 | 2c | Rate limit | Gateway | `nodes/02-gateway.md` | The 21st request in a minute from one user gets 429 with a retry time. The daily budget (GW-4) waits for feature 15. | not started |
 | 3 | Check input | Check input | `nodes/03-check-input.md` | A card number is masked before anything is stored. "Ignore your rules" is blocked with a plain message. | not started |

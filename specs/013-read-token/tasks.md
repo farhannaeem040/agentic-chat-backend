@@ -30,13 +30,13 @@ the behavior: US1 proves the valid case, US2 proves every rejection case.
 
 **Purpose**: Get the one new dependency in place and the new layer's folder on disk.
 
-- [ ] T001 Add the new dependency: from `backend/`, run `uv add pyjwt`. This adds `pyjwt` to the
+- [X] T001 Add the new dependency: from `backend/`, run `uv add pyjwt`. This adds `pyjwt` to the
   `dependencies` list in `backend/pyproject.toml` and updates `backend/uv.lock`. No other package
   is added (spec Assumptions; plan.md Primary Dependencies).
   **Check**: `uv run python -c "import jwt; print(jwt.__name__)"` from `backend/` prints `jwt`
   with no error.
 
-- [ ] T002 [P] Create the new layer's package folder: `backend/app/gateway/__init__.py`, empty
+- [X] T002 [P] Create the new layer's package folder: `backend/app/gateway/__init__.py`, empty
   except for one short comment line explaining the folder's purpose, e.g. `# gateway: the front
   door — reads a signed token into a user id and role. Nothing else may import this yet (feature
   2b wires it in).`
@@ -53,7 +53,7 @@ data-model.md).
 **⚠️ CRITICAL**: No user story test can be written until this phase is complete — there is nothing
 for either story's tests to call yet.
 
-- [ ] T003 In `backend/app/core/config.py`'s `Settings` class, add one new required field,
+- [X] T003 In `backend/app/core/config.py`'s `Settings` class, add one new required field,
   `jwt_secret: SecretStr = Field(validation_alias="JWT_SECRET")` (no `default=`, matching
   `postgres_password`'s existing pattern exactly), with a comment on the field line and one on the
   line above it, e.g. `# jwt_secret = e.g. SecretStr("a-48-character-random-string"); required, so
@@ -62,14 +62,14 @@ for either story's tests to call yet.
   `backend/`, with `JWT_SECRET` unset and every other required env var set, raises a
   `pydantic_core.ValidationError` whose message names `JWT_SECRET`.
 
-- [ ] T004 [P] In `backend/.env.example`, add one new line, `JWT_SECRET=`, directly under the
+- [X] T004 [P] In `backend/.env.example`, add one new line, `JWT_SECRET=`, directly under the
   existing `POSTGRES_HOST` block, with a comment above it reading, e.g.: `# JWT_SECRET: required,
   no default. The signing secret for login tokens (feature 2, Gateway). Generate your own with:
   python -c "import secrets; print(secrets.token_urlsafe(48))" — use at least 32 characters.`
   **Check**: `uv run pytest tests/test_settings_sync.py -v` from `backend/` passes (research.md
   Decision 6 — this test is generic and needs no edit of its own).
 
-- [ ] T005 [P] In `backend/tests/conftest.py`, add one new line alongside the existing fake
+- [X] T005 [P] In `backend/tests/conftest.py`, add one new line alongside the existing fake
   settings, before any test module import can run: `os.environ["JWT_SECRET"] =
   "test-jwt-secret-at-least-32-characters-long"  # JWT_SECRET = a fake, 44-character secret; real
   tokens in test_gateway_token.py are signed with this same value, never a real one`.
@@ -77,20 +77,20 @@ for either story's tests to call yet.
   no new failure (confirms `Settings()` now builds successfully everywhere a test imports
   `app.main` or `app.core.config`).
 
-- [ ] T006 In `backend/tests/test_layer_rules.py`, add one new entry to `ALLOWED_TARGETS`:
+- [X] T006 In `backend/tests/test_layer_rules.py`, add one new entry to `ALLOWED_TARGETS`:
   `"gateway": ["core"],  # gateway -> core` (comment matching the existing table's style exactly).
   Do **not** add `"gateway"` to `api`'s list — nothing outside `gateway/` itself may import it yet;
   that is feature 2b's job (plan.md Decision 2; spec FR-008).
   **Check**: `uv run pytest tests/test_layer_rules.py -v` from `backend/` — both existing tests in
   that file still pass unchanged.
 
-- [ ] T007 [P] In `CLAUDE.md`'s "Folders (backend/app)" line, add `` `gateway/` the front door, reads
+- [X] T007 [P] In `CLAUDE.md`'s "Folders (backend/app)" line, add `` `gateway/` the front door, reads
   the login token `` in the same comma-separated style as the other folders, positioned right
   after `` `api/` routes only `` (matching the request order in `docs/overview.md`: Gateway sits
   before Check input).
   **Check**: `CLAUDE.md`'s Folders line contains the text `` `gateway/` ``.
 
-- [ ] T008 In a new file, `backend/app/gateway/token.py`, write the whole capability, with a
+- [X] T008 In a new file, `backend/app/gateway/token.py`, write the whole capability, with a
   comment on every line that does something and an example value (CLAUDE.md's style rule):
   - `class TokenRejected(Exception):` — one plain, empty exception class (data-model.md). A short
     module-level comment states it always carries the one fixed message `"token rejected"` and
@@ -130,7 +130,7 @@ right user id and role (spec FR-001, FR-002, FR-003; data-model.md).
 "cus_8812"`, `role = "customer"`, not expired; call `read_token`; confirm it returns a
 `TokenResult` with those exact values.
 
-- [ ] T009 [US1] In a new file, `backend/tests/test_gateway_token.py`, write
+- [X] T009 [US1] In a new file, `backend/tests/test_gateway_token.py`, write
   `test_valid_token_returns_user_id_and_role`: build a token with `jwt.encode({"sub": "cus_8812",
   "role": "customer", "exp": <now + 5 minutes, timezone-aware>}, "test-jwt-secret-at-least-32-characters-long",
   algorithm="HS256")` (the same fake secret T005 put in the environment — read it back via
@@ -155,7 +155,7 @@ FR-006, FR-007, SC-002, SC-003).
 `TokenRejected`, and that `str(error)` is exactly `"token rejected"` — never the token, never the
 secret — every time.
 
-- [ ] T010 [US2] In `backend/tests/test_gateway_token.py`, write the three "not a real token at
+- [X] T010 [US2] In `backend/tests/test_gateway_token.py`, write the three "not a real token at
   all" cases, each its own small test function, each asserting
   `pytest.raises(TokenRejected)` and then `str(excinfo.value) == "token rejected"`:
   - `test_missing_token_is_rejected`: `read_token(None)`.
@@ -164,7 +164,7 @@ secret — every time.
   **Check**: `uv run pytest tests/test_gateway_token.py -k "missing_token or empty_token or
   malformed_token" -v` from `backend/` — all three pass.
 
-- [ ] T011 [US2] In `backend/tests/test_gateway_token.py`, write the three signing/algorithm
+- [X] T011 [US2] In `backend/tests/test_gateway_token.py`, write the three signing/algorithm
   cases, building each token with the same fake secret as T009 (via `Settings()`, never a repeated
   literal), each asserting the same `TokenRejected` / `"token rejected"` shape as T010:
   - `test_wrong_secret_is_rejected`: a token with a valid shape (`sub`, `role`, future `exp`),
@@ -178,7 +178,7 @@ secret — every time.
   **Check**: `uv run pytest tests/test_gateway_token.py -k "wrong_secret or unsigned_token or
   wrong_algorithm" -v` from `backend/` — all three pass.
 
-- [ ] T012 [US2] In `backend/tests/test_gateway_token.py`, write the six claim-shape cases, each
+- [X] T012 [US2] In `backend/tests/test_gateway_token.py`, write the six claim-shape cases, each
   built from the same valid base payload (`sub="cus_8812"`, `role="customer"`, a future `exp`)
   with exactly one field removed or changed, each asserting the same `TokenRejected` /
   `"token rejected"` shape as T010:
@@ -196,7 +196,7 @@ secret — every time.
   **Check**: `uv run pytest tests/test_gateway_token.py -k "expired_token or no_exp or no_sub or
   no_role or numeric_sub or empty_role" -v` from `backend/` — all six pass.
 
-- [ ] T013 [US2] Run the whole new test file together: `uv run pytest
+- [X] T013 [US2] Run the whole new test file together: `uv run pytest
   tests/test_gateway_token.py -v` from `backend/`. Confirm the one valid-case test (T009) and all
   twelve rejection-case tests (T010–T012) pass — thirteen tests in total, matching the spec's
   Success Criteria SC-001 through SC-003 exactly.
@@ -212,18 +212,18 @@ every one of the thirteen tests, not just asserted.
 
 **Purpose**: Confirm the whole feature together, and close out the slice's own documentation.
 
-- [ ] T014 Run the project's full offline test suite: `uv run pytest` from `backend/`. Report the
+- [X] T014 Run the project's full offline test suite: `uv run pytest` from `backend/`. Report the
   total pass count. Confirm it equals the count reported at the end of feature 1e, plus exactly
   13 (T009's one test plus T010–T012's twelve tests) — no existing test's behavior changed.
   **Check**: `uv run pytest` from `backend/` reports all tests passing, with exactly 13 more tests
   than before this feature.
 
-- [ ] T015 Walk through `specs/013-read-token/quickstart.md` by hand, steps 1 through 5 (step 6 is
+- [X] T015 Walk through `specs/013-read-token/quickstart.md` by hand, steps 1 through 5 (step 6 is
   optional/manual), and report what was seen for each step (quote the actual command output, not
   just "it worked").
   **Check**: all five required quickstart steps behave exactly as quickstart.md describes.
 
-- [ ] T016 [P] Update `docs/status.md`: add one new bullet under "Where we are" for "Feature 2a,
+- [X] T016 [P] Update `docs/status.md`: add one new bullet under "Where we are" for "Feature 2a,
   Read a token, is done," describing the new `JWT_SECRET` setting, the new `gateway/` layer and
   `read_token`/`TokenResult`/`TokenRejected`, and that nothing outside `gateway/` calls it yet
   (feature 2b does that next). Change the "Next step" line to `"1. Start feature 2b (Protect the
@@ -231,7 +231,7 @@ every one of the thirteen tests, not just asserted.
   **Check**: `docs/status.md`'s "Where we are" list has a new 2a bullet; its "Next step" line
   names feature 2b.
 
-- [ ] T017 [P] Update `docs/roadmap.md`: change the `2a` row's **Status** column from `not started`
+- [X] T017 [P] Update `docs/roadmap.md`: change the `2a` row's **Status** column from `not started`
   to `done`.
   **Check**: the `2a` row in `docs/roadmap.md`'s table reads `done` in its last column.
 
