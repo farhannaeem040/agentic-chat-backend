@@ -20,6 +20,7 @@ ALLOWED_TARGETS: dict[str, list[str]] = {
     "api": ["services", "core"],  # api -> services, core
     "services": ["agent", "core"],  # services -> agent, core
     "agent": ["tools", "policy", "safety", "llm", "core"],  # agent -> tools, policy, safety, llm, core
+    "gateway": ["core"],  # gateway -> core
 }
 
 DB_LAYER_NAME = "db"  # the one layer allowed to import itself; no other layer may import it

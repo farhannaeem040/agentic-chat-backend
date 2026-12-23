@@ -46,3 +46,7 @@ class Settings(BaseSettings):  # Settings = the one object holding all of the ap
         default=5432,  # default = 5432, the standard PostgreSQL port, used when POSTGRES_PORT is not set
         validation_alias="POSTGRES_PORT",  # validation_alias = "POSTGRES_PORT", the env var name for this setting
     )  # postgres_port = e.g. 5432 or 59999 in tests; optional, so a missing POSTGRES_PORT never stops the app
+
+    jwt_secret: SecretStr = Field(
+        validation_alias="JWT_SECRET"  # validation_alias = "JWT_SECRET", named if missing
+    )  # jwt_secret = e.g. SecretStr("a-48-character-random-string"); required, so building Settings() without it raises an error naming JWT_SECRET
