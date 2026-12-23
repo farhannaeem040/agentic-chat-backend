@@ -24,8 +24,9 @@ Status values: not started, in progress, done.
 | 1e | Layer rules and test commands | none yet | `nodes/01-project-base.md` | A test fails if a layer imports what it should not. One command runs all tests offline. | done |
 | 2a | Read a token | Gateway | `nodes/02-gateway.md` | A valid token gives user id `cus_8812` and role `customer`. A missing, expired or wrongly signed token is refused by a plain function. | done |
 | 2b | Protect the chat route | Gateway | `nodes/02-gateway.md` | The chat route needs a valid token. A bad or missing token gets 401 with a plain message. The user id comes only from the token. | done |
-| 2c | Rate limit | Gateway | `nodes/02-gateway.md` | The 21st request in a minute from one user gets 429 with a retry time. The daily budget (GW-4) waits for feature 15. | not started |
-| 3 | Check input | Check input | `nodes/03-check-input.md` | A card number is masked before anything is stored. "Ignore your rules" is blocked with a plain message. | not started |
+| 2c | Rate limit | Gateway | `nodes/02-gateway.md` | The 21st request in a minute from one user gets 429 with a retry time. The daily budget (GW-4) waits for feature 15. | done |
+| 3a | Mask card numbers | Check input | `nodes/03-check-input.md` | `4111 1111 1111 1111` becomes `**** **** **** 1111` before anything is stored or sent on. The debug log line shows the masked text. | not started |
+| 3b | Block prompt injection | Check input | `nodes/03-check-input.md` | "Ignore your rules" is blocked with "I can't help with that." and nothing reaches the Planner. Logs name the category, never the text. | not started |
 | 4 | Context builder | Context builder | `nodes/04-context-builder.md` | For `cus_8812` the context holds the system prompt, recent history and only the tools that role may use. | not started |
 | 5 | Model gateway | Model gateway, LLM | `nodes/05-model-gateway.md` | The fake provider returns scripted text. Changing `LLM_PROVIDER` switches the provider with no code change. A failing model falls back to the second one. | not started |
 | 6 | Planner | Planner, Check plan | `nodes/06-planner.md` | The refund message gives a saved 3 step plan. A plan with a disallowed tool is rejected and sent back once. | not started |
