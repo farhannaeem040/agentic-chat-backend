@@ -51,9 +51,9 @@ that nothing about the refusal reveals the token text or the secret.
 
 **Acceptance Scenarios**:
 
-1. **Given** no token, an empty token, an expired token, a token signed with the wrong secret, a
-   malformed string, a token with no user id, or a token with no role, **When** the token is read,
-   **Then** the same single kind of refusal happens every time, and no user id or role is produced.
+1. **Given** any bad token listed in FR-005 (for example no token, an expired token, or a token
+   with no expiry), **When** the token is read, **Then** the same single kind of refusal happens
+   every time, and no user id or role is produced.
 2. **Given** any of those refusals, **When** the refusal's message is inspected, **Then** it is
    short, plain, and contains neither the original token text nor the project's configured secret.
 
