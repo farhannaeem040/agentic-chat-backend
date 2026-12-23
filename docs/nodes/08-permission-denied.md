@@ -25,3 +25,6 @@ Before every tool step, check that this user may do this operation. If not, stop
 
 ## Tests
 Allowed read, denied read, audit entry written, model message exact, user message exact, no replan after a denial, and a request where the model tries to put another user id in the arguments.
+
+## Test that assumes the model is fooled (from the feature 3 decision)
+* A fake model provider returns a plan that asks for INV-2000 (another customer's invoice) while the caller is logged in as `cus_8812`. The test passes only if the code refuses it anyway: Check permission denies, an audit entry is written, and the model is told only "denied". This proves the protection does not depend on the planner or on any input filter.

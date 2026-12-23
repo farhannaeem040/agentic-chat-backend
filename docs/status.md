@@ -250,11 +250,10 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
   `tasks.md` before implementation.
 
 ## Next step
-1. Start feature 3a (mask card numbers) with `/speckit-specify`.
+1. Start feature 4a (role and fixed context) with `/speckit-specify`. Feature 3 is deferred (see `docs/nodes/03-check-input.md`).
 
 ## Open questions
 * Compare to plan: should it run before the tool runs (stops a wrong call) or after (as the picture
   draws it)? See `nodes/10-compare-to-plan.md`. Decide before feature 10.
-* The whiteboard says Check input "format and block prompt injection"; the design means "mask card
-  data, block prompt injection". Fix the wording on the board.
+* Feature 3 (Check input) is deferred; the node is an empty pass through. The whiteboard still shows it as a working check. Mark it deferred on the board.
 * Rotate the exposed key in the other repo (`agentic-chat-app`, committed `.mcp.json`).
