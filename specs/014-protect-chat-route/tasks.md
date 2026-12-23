@@ -33,7 +33,7 @@ story's own phase then holds only the test(s) that prove that story's particular
 **Purpose**: The one shared test helper and the one layer-rule/doc edge, both needed before the
 real implementation lands, neither depending on it.
 
-- [ ] T001 In `backend/tests/conftest.py`, add one new function, `build_valid_token(sub:
+- [X] T001 In `backend/tests/conftest.py`, add one new function, `build_valid_token(sub:
   str = "cus_8812", role: str = "customer", expired: bool = False) -> str` (research.md Decision
   7): builds the claims dict `{"sub": sub, "role": role, "exp": <now - 5 minutes if expired else
   now + 5 minutes, timezone-aware>}`, e.g. `{"sub": "cus_8812", "role": "customer", "exp":
@@ -44,14 +44,14 @@ real implementation lands, neither depending on it.
   **Check**: `uv run pytest -q` from `backend/` still reports the same 75 tests passing as before
   this feature (nothing calls `build_valid_token` yet, so behavior is unchanged).
 
-- [ ] T002 [P] In `backend/tests/test_layer_rules.py`, change `"api": ["services", "core"]` to
+- [X] T002 [P] In `backend/tests/test_layer_rules.py`, change `"api": ["services", "core"]` to
   `"api": ["services", "core", "gateway"]` in `ALLOWED_TARGETS` (research.md Decision 3) — the one
   new edge this feature needs; `"gateway": ["core"]` (from feature 2a) is untouched.
   **Check**: `uv run pytest tests/test_layer_rules.py -v` from `backend/` — all 3 existing tests
   still pass (today's code does not yet import `gateway` from `api`, so widening the rule changes
   nothing yet).
 
-- [ ] T003 [P] In `CLAUDE.md`'s Layers line, change `` Layers: `api` calls `services`, which calls
+- [X] T003 [P] In `CLAUDE.md`'s Layers line, change `` Layers: `api` calls `services`, which calls
   `agent`... `` to `` Layers: `api` calls `services` and `gateway`, `services` calls `agent`,
   which uses `tools`, `policy`, `safety` and `llm`. Only `db/` talks to the database. `` (research.md
   Decision 3).
@@ -67,7 +67,7 @@ again under the new requirement — nothing in any user story's phase can be tes
 **⚠️ CRITICAL**: No user story test can be written until this phase is complete — before it, every
 existing chat-route test would fail with 401 the moment the dependency is wired in.
 
-- [ ] T004 In a new file, `backend/app/api/auth.py`, write `get_current_caller`, with a header
+- [X] T004 In a new file, `backend/app/api/auth.py`, write `get_current_caller`, with a header
   comment in this project's required shape (the full workflow, what it returns, a sample input and
   a sample output — CLAUDE.md's rule for every API-adjacent file) and a comment on every line that
   does something, with an example value:
@@ -92,7 +92,7 @@ existing chat-route test would fail with 401 the moment the dependency is wired 
   **Check**: `uv run python -c "from app.api.auth import get_current_caller"` from `backend/` runs
   with no error.
 
-- [ ] T005 In `backend/app/services/chat_service.py`, change `def run_chat(message: str) -> str:`
+- [X] T005 In `backend/app/services/chat_service.py`, change `def run_chat(message: str) -> str:`
   to `def run_chat(message: str, user_id: str) -> str:`, and change the line building the state
   from `state = AgentState(user_id="anonymous", message=message)` to `state =
   AgentState(user_id=user_id, message=message)` — the fixed placeholder is gone; `user_id` is now
@@ -104,7 +104,7 @@ existing chat-route test would fail with 401 the moment the dependency is wired 
   runs with no error (a call will fail until T006 and T007 catch up, but the import alone must
   succeed).
 
-- [ ] T006 In `backend/app/api/chat.py`: import `Depends` from `fastapi` and `TokenResult` and
+- [X] T006 In `backend/app/api/chat.py`: import `Depends` from `fastapi` and `TokenResult` and
   `get_current_caller` from `app.api.auth`; add one new parameter to `post_chat`, `caller:
   TokenResult = Depends(get_current_caller)`; change the one call site from `run_chat(request.
   message)` to `run_chat(request.message, user_id=caller.user_id)` (data-model.md's relationship
@@ -114,7 +114,7 @@ existing chat-route test would fail with 401 the moment the dependency is wired 
   **Check**: `uv run python -c "from app.api.chat import router"` from `backend/` runs with no
   error.
 
-- [ ] T007 In `backend/tests/test_chat_route.py`, update every existing call so the suite passes
+- [X] T007 In `backend/tests/test_chat_route.py`, update every existing call so the suite passes
   again under the new requirement, with no new test added or removed in this task:
   - Add one module-level constant, e.g. `AUTH_HEADER = {"Authorization": f"Bearer
     {build_valid_token()}"}` (built once per test module run, from T001's helper, imported from
@@ -132,7 +132,7 @@ existing chat-route test would fail with 401 the moment the dependency is wired 
     `chat_service.run_chat("hello")` to `chat_service.run_chat("hi", user_id="cus_8812")` and
     `chat_service.run_chat("hello", user_id="cus_8812")`.
   **Check**: `uv run pytest tests/test_chat_route.py -v` from `backend/` — every one of these
-  existing tests passes again, same count as before this feature (10 tests), none newly added.
+  existing tests passes again, same count as before this feature (12 tests), none newly added.
 
 **Checkpoint**: Foundational work is complete. The chat route now requires a verified token for
 every request; every pre-existing test is green again. Every user story's own tests can now be
@@ -149,7 +149,7 @@ way to `run_chat` — not a fixed placeholder (spec FR-001, FR-005).
 and confirm the call succeeds with the existing placeholder reply, with `run_chat` itself called
 with `user_id="cus_8812"`.
 
-- [ ] T008 [US1] In a new file, `backend/tests/test_api_auth.py`, write
+- [X] T008 [US1] In a new file, `backend/tests/test_api_auth.py`, write
   `test_valid_token_returns_token_result`: call `get_current_caller(authorization=f"Bearer
   {build_valid_token(sub='cus_8812', role='customer')}")` directly (no HTTP, no `TestClient` — this
   file tests the dependency function in isolation, per plan.md's Structure Decision); assert the
@@ -157,7 +157,7 @@ with `user_id="cus_8812"`.
   **Check**: `uv run pytest tests/test_api_auth.py::test_valid_token_returns_token_result -v` from
   `backend/` passes.
 
-- [ ] T009 [US1] In `backend/tests/test_chat_route.py`, write
+- [X] T009 [US1] In `backend/tests/test_chat_route.py`, write
   `test_user_id_reaching_run_chat_is_the_tokens_sub`: with `monkeypatch`, replace `run_chat` as
   imported into `app.api.chat` (not `app.services.chat_service` — patching the wrong module would
   leave the route still calling the original function; research.md Decision 6) with a small fake
@@ -184,14 +184,15 @@ several `read_token`-rejected tokens (expired, wrongly signed, malformed); confi
 refused with the identical `401` body and header, that the chat agent never runs, and that an
 empty body with no token is refused for its missing token, not its missing message.
 
-- [ ] T010 [US2] In `backend/tests/test_api_auth.py`, write six rejection tests, each calling
+- [X] T010 [US2] In `backend/tests/test_api_auth.py`, write six rejection tests, each calling
   `get_current_caller` directly and asserting it raises `HTTPException` with `status_code == 401`,
   `detail == "Unauthorized"`, and `headers == {"WWW-Authenticate": "Bearer"}`:
   - `test_missing_header_is_rejected`: `get_current_caller(authorization=None)`.
   - `test_non_bearer_scheme_is_rejected`: `get_current_caller(authorization="Basic
     dXNlcjpwYXNz")`.
-  - `test_empty_bearer_token_is_rejected`: `get_current_caller(authorization="Bearer")` (no space,
-    nothing after the scheme at all — the simplest "empty" shape).
+  - `test_empty_bearer_token_is_rejected`: loops over three empty shapes inside this one test,
+    `"Bearer"` (no space), `"Bearer "` (one space) and `"Bearer   "` (spaces only), and asserts each
+    raises the same 401 (one test function, so the test count does not change).
   - `test_expired_token_is_rejected`: `get_current_caller(authorization=f"Bearer
     {build_valid_token(expired=True)}")`.
   - `test_wrong_signature_token_is_rejected`: build a token signed with a different secret than
@@ -202,14 +203,15 @@ empty body with no token is refused for its missing token, not its missing messa
   **Check**: `uv run pytest tests/test_api_auth.py -v` from `backend/` — all 7 tests in the file
   (the one from T008 plus these six) pass.
 
-- [ ] T011 [US2] In `backend/tests/test_chat_route.py`, write seven new tests through the real
+- [X] T011 [US2] In `backend/tests/test_chat_route.py`, write seven new tests through the real
   route (`client.post("/api/v1/chat", ...)`), each sending the refund-dispute message as the body
   unless noted, and each asserting `response.status_code == 401`, `response.json() == {"detail":
   "Unauthorized"}`, `response.headers["WWW-Authenticate"] == "Bearer"`, and
   `response.headers["X-Request-ID"] != ""` (contracts/chat-endpoint.md):
   - `test_no_header_gives_401`: no `headers=` argument at all.
   - `test_basic_scheme_gives_401`: `headers={"Authorization": "Basic dXNlcjpwYXNz"}`.
-  - `test_empty_bearer_gives_401`: `headers={"Authorization": "Bearer"}`.
+  - `test_empty_bearer_gives_401`: loops over the same three shapes, `"Bearer"`, `"Bearer "` and
+    `"Bearer   "`, and asserts each gives the identical 401 (one test function).
   - `test_expired_token_gives_401`: `headers={"Authorization": f"Bearer
     {build_valid_token(expired=True)}"}`.
   - `test_wrong_signature_token_gives_401`: a token signed with a different secret, same shape as
@@ -223,9 +225,9 @@ empty body with no token is refused for its missing token, not its missing messa
     no `headers=` argument at all — confirms the 401-before-body ordering (spec FR-003;
     contracts/chat-endpoint.md's last row), the one new guarantee this feature adds.
   **Check**: `uv run pytest tests/test_chat_route.py -v` from `backend/` — all 7 new tests pass,
-  alongside the 10 from Phase 2 (T007) and the 1 from Phase 3 (T009): 18 tests in this file.
+  alongside the 12 from Phase 2 (T007) and the 1 from Phase 3 (T009): 20 tests in this file.
 
-- [ ] T012 [US2] Confirm `GET /healthz` and `GET /readyz` need no token (spec FR-008) — no code
+- [X] T012 [US2] Confirm `GET /healthz` and `GET /readyz` need no token (spec FR-008) — no code
   change and no new test; both routes were never given the new dependency.
   **Check**: `uv run pytest tests/test_health.py tests/test_ready.py -v` from `backend/` — both
   existing tests still pass unchanged, with no `Authorization` header sent by either.
@@ -247,7 +249,7 @@ finding C1 on `013-read-token`).
 `user_id`, and confirm it is rejected with `422` exactly as feature 1d3 already rejects any other
 extra field — and that `run_chat` is never even called.
 
-- [ ] T013 [US3] In `backend/tests/test_chat_route.py`, strengthen the existing
+- [X] T013 [US3] In `backend/tests/test_chat_route.py`, strengthen the existing
   `test_extra_field_is_rejected` (already updated with a valid token in T007, already asserting
   `422`): add `monkeypatch` to the test's signature, replace `run_chat` as imported into
   `app.api.chat` with a fake that records whether it was ever called, and add one new assertion
@@ -266,19 +268,19 @@ tests/test_chat_route.py tests/test_api_auth.py -v` passes as one combined run.
 
 **Purpose**: Confirm the whole feature together, and close out the slice's own documentation.
 
-- [ ] T014 Run the project's full offline test suite: `uv run pytest` from `backend/`. Report the
+- [X] T014 Run the project's full offline test suite: `uv run pytest` from `backend/`. Report the
   total pass count. Confirm it equals 75 (the count at the end of feature 2a) plus exactly 15 new
   tests (7 in `test_api_auth.py` from T008/T010, plus 8 in `test_chat_route.py` from T009/T011 —
   T007 and T013 change existing tests, adding none) — 90 in total, with no existing test's
   behavior changed beyond what T007/T013 intentionally updated.
   **Check**: `uv run pytest` from `backend/` reports 90 passed, 0 failed.
 
-- [ ] T015 Walk through `specs/014-protect-chat-route/quickstart.md` by hand, steps 1 through 5
+- [X] T015 Walk through `specs/014-protect-chat-route/quickstart.md` by hand, steps 1 through 5
   (step 6 is optional/manual), and report what was seen for each step (quote the actual command
   output, not just "it worked").
   **Check**: all five required quickstart steps behave exactly as quickstart.md describes.
 
-- [ ] T016 [P] Update `docs/status.md`: add one new bullet under "Where we are" for "Feature 2b,
+- [X] T016 [P] Update `docs/status.md`: add one new bullet under "Where we are" for "Feature 2b,
   Protect the chat route, is done," describing the new `backend/app/api/auth.py`
   (`get_current_caller`), the one fixed 401 shape, `run_chat`'s new required `user_id` argument
   with the `"anonymous"` placeholder removed, the new `api` → `gateway` layer-rule edge, and that
@@ -288,7 +290,7 @@ tests/test_chat_route.py tests/test_api_auth.py -v` passes as one combined run.
   **Check**: `docs/status.md`'s "Where we are" list has a new 2b bullet; its "Next step" line
   names feature 2c.
 
-- [ ] T017 [P] Update `docs/roadmap.md`: change the `2b` row's **Status** column from `not started`
+- [X] T017 [P] Update `docs/roadmap.md`: change the `2b` row's **Status** column from `not started`
   to `done`.
   **Check**: the `2b` row in `docs/roadmap.md`'s table reads `done` in its last column.
 

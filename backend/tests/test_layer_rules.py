@@ -1,8 +1,9 @@
 # Feature 1e, Layer rules and test commands (specs/012-feature-layer-rules).
 #
-# This file enforces the layer-import rules from CLAUDE.md: api may import services and core;
-# services may import agent and core; agent may import tools, policy, safety, llm and core; and
-# only db may import db. It also proves, with a self-test, that the checker logic itself works,
+# This file enforces the layer-import rules from CLAUDE.md: api may import services, core and
+# gateway; services may import agent and core; agent may import tools, policy, safety, llm and
+# core; gateway may import core; and only db may import db. It also proves, with a self-test, that
+# the checker logic itself works,
 # using a planted fake file in a temp folder, not just that today's real code happens to be
 # clean.
 
@@ -17,7 +18,7 @@ import pytest  # pytest = the test runner; pytest.fail() reports a real violatio
 # "services" or "core". A layer not listed here as a key (for example "core") has no
 # restriction from this table; "db" is handled separately below, never as a key or a value here.
 ALLOWED_TARGETS: dict[str, list[str]] = {
-    "api": ["services", "core"],  # api -> services, core
+    "api": ["services", "core", "gateway"],  # api -> services, core, gateway
     "services": ["agent", "core"],  # services -> agent, core
     "agent": ["tools", "policy", "safety", "llm", "core"],  # agent -> tools, policy, safety, llm, core
     "gateway": ["core"],  # gateway -> core

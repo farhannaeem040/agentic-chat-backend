@@ -2,7 +2,7 @@
 
 Rewritten at the end of every session. Keep it under one page. Link to the roadmap for progress, do not copy it here.
 
-**Last updated:** 2026-12-23
+**Last updated:** 2026-12-23 (feature 2b)
 
 ## Where we are
 * Feature 1a, Run a web app, is done. `backend/` is a uv project (FastAPI + uvicorn, pytest +
@@ -175,8 +175,43 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
   in `specs/013-read-token/spec.md` listing 7 of the spec's 10 rejection categories) that does not
   affect what was built or tested, left unresolved for a future edit.
 
+* Feature 2b, Protect the chat route, is done. `POST /api/v1/chat` now requires a verified bearer
+  token: a new FastAPI dependency, `get_current_caller` in `backend/app/api/auth.py`, reads the
+  `Authorization` header, requires the exact form `Bearer <token>`, and calls feature 2a's
+  `read_token`. A missing header, a non-`Bearer` scheme, an empty or whitespace-only token, or any
+  token `read_token` itself rejects all raise the identical `HTTPException(401, detail=
+  "Unauthorized", headers={"WWW-Authenticate": "Bearer"})` — one small `_unauthorized()` helper
+  writes that shape once, so no raise site ever repeats it or leaks the token, the secret, or which
+  check failed. Because this is a FastAPI dependency (`caller: TokenResult =
+  Depends(get_current_caller)` on the route), it is resolved, and can fail, before the request body
+  is ever parsed — confirmed by hand with a throwaway app before writing any code — so an empty or
+  invalid body with no token is refused with 401, never 422. `chat_service.run_chat`'s signature
+  changed to `run_chat(message: str, user_id: str) -> str`; the fixed `"anonymous"` placeholder is
+  gone, and the route passes `caller.user_id` — the token's own verified `sub` — as the only source
+  of identity. The token's `role` is read (`TokenResult` is returned whole) but used by nothing
+  yet; it is reserved for feature 4 (context builder). One new layer-rule edge was added: `api` may
+  now import `gateway` (`"api": ["services", "core", "gateway"]`), reflected in `CLAUDE.md`'s
+  Layers line too. 15 new offline tests were added: `backend/tests/test_api_auth.py` (new file, 7
+  tests) proves the dependency alone — one valid case and six rejection shapes (missing header,
+  wrong scheme, empty/whitespace token, expired, wrong signature, malformed); `test_chat_route.py`
+  gained 8 — the 401-before-422 ordering, the exact 401 body/header/request-id on every rejection
+  shape, a proof that a malformed token's own text never leaks into the response or the logs, and
+  a `monkeypatch`-based proof that the `user_id` reaching `run_chat` is exactly the token's `sub`,
+  never a placeholder and never read from the body. The existing `test_extra_field_is_rejected`
+  from feature 1d3 was strengthened (not duplicated) to also assert `run_chat` is never called when
+  the body carries an extra field, even with a valid token — closing the one open item feature 2a's
+  `/speckit-analyze` report flagged (FR-002/GW-5 could, until now, only be true by construction,
+  with no route yet to prove it against a real request). Every other pre-existing chat-route test
+  (12 of them) was updated to send a valid token via one shared `build_valid_token()` helper now in
+  `conftest.py`. `GET /healthz` and `GET /readyz` are untouched — neither route was given the new
+  dependency. The full suite grew from 75 to 90 tests, all still passing offline. No rate limiting,
+  daily budget, use of the token's role, login/refresh flow, new package, or Docker change was
+  added. Feature 2b's own `/speckit-analyze` report found one documentation-only inconsistency in
+  its own `tasks.md` (two pre-existing test counts stated as 10 where the real file already had 12)
+  — fixed in the spec folder before implementation, with no effect on what was built or tested.
+
 ## Next step
-1. Start feature 2b (protect the chat route) with `/speckit-specify`.
+1. Start feature 2c (rate limit) with `/speckit-specify`.
 
 ## Open questions
 * Compare to plan: should it run before the tool runs (stops a wrong call) or after (as the picture

@@ -36,7 +36,7 @@ If a file in this list does not exist yet, skip it. Do not create it unless the 
 
 ## Folders (backend/app)
 `api/` routes only, `gateway/` the front door, reads the login token, `services/` business rules, `agent/` the graph and its nodes, `tools/`, `policy/` permissions and limits, `safety/` input and output checks, `llm/` the only code that knows model providers, `db/` models and queries, `core/` config, logging, masking.
-Layers: `api` calls `services`, which calls `agent`, which uses `tools`, `policy`, `safety` and `llm`. Only `db/` talks to the database.
+Layers: `api` calls `services` and `gateway`, `services` calls `agent`, which uses `tools`, `policy`, `safety` and `llm`. Only `db/` talks to the database.
 
 ## Non negotiables
 * The model proposes, code decides. Permissions, limits and approvals are plain code, never a prompt.
