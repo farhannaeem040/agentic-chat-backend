@@ -15,3 +15,4 @@ os.environ["POSTGRES_PASSWORD"] = "test-password-not-real"  # POSTGRES_PASSWORD 
 os.environ["POSTGRES_PORT"] = "59999"  # POSTGRES_PORT = 59999, a port nothing listens on, so connecting always fails fast
 os.environ["APP_ENV"] = "test"  # APP_ENV = "test", one of the three values Settings accepts
 os.environ["LOG_DIR"] = tempfile.mkdtemp()  # LOG_DIR = a fresh temp folder; tests never touch the real logs/ folder
+os.environ["JWT_SECRET"] = "test-jwt-secret-at-least-32-characters-long"  # JWT_SECRET = a fake, 43-character secret; real tokens in test_gateway_token.py are signed with this same value, never a real one
