@@ -2,7 +2,7 @@
 
 Rewritten at the end of every session. Keep it under one page. Link to the roadmap for progress, do not copy it here.
 
-**Last updated:** 2026-12-23 (feature 2b)
+**Last updated:** 2026-12-23 (feature 2c)
 
 ## Where we are
 * Feature 1a, Run a web app, is done. `backend/` is a uv project (FastAPI + uvicorn, pytest +
@@ -210,8 +210,47 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
   its own `tasks.md` (two pre-existing test counts stated as 10 where the real file already had 12)
   — fixed in the spec folder before implementation, with no effect on what was built or tested.
 
+* Feature 2c, Rate limit, is done, closing slice 2 (Gateway). A new setting,
+  `RATE_LIMIT_PER_MINUTE` (an `int`, default 20, `ge=1`) — the project's first setting that is
+  deliberately not a secret, so its value is written and shown directly in `backend/.env.example`
+  and `backend/.env` — caps how many chat requests one verified caller may make per rolling
+  60-second window. A new class, `RateLimiter`, in `backend/app/gateway/rate_limit.py`, keeps each
+  caller's own request timestamps in a `dict`, guarded by a lock; its one method, `check(user_id)`,
+  either records the request and returns `None` (allowed), or returns the whole number of seconds
+  (rounded up, at least 1) until the caller's oldest request ages out (refused, and **not**
+  recorded). Every call also sweeps every other caller's own stale entries first, not only the one
+  being checked, so an abandoned caller's entry is actually cleaned up the next time *anyone* calls
+  in — a lazy, per-caller-only sweep could never observe a key go away and stay gone. One
+  module-level `limiter` is built once at import time from the setting. A new dependency,
+  `enforce_rate_limit` in `backend/app/api/auth.py`, depends on feature 2b's `get_current_caller`
+  (so a 401 always wins over a 429) and raises `HTTPException(429, detail="Too many requests",
+  headers={"Retry-After": "<n>"})` on refusal — confirmed by hand, the same way feature 2b's own
+  401-before-422 ordering was, that nested FastAPI dependencies preserve 401 → 429 → 422 ordering
+  two levels deep. `POST /api/v1/chat`'s one dependency parameter changed from
+  `Depends(get_current_caller)` to `Depends(enforce_rate_limit)`; `GET /healthz` and `GET /readyz`
+  are untouched. A request refused for an invalid token (401) never counts toward anyone's limit;
+  a request that passes both checks but later fails body validation (422) still counts, since the
+  dependency itself is what records the request, before the body is ever parsed. A new autouse
+  `conftest.py` fixture resets the shared limiter's state before every test, since the limiter
+  lives for the whole pytest session exactly as production requires, and several existing tests
+  already send chat requests as `cus_8812`. 13 new offline tests were added: 6 in a new
+  `test_rate_limit.py` (the class alone, with a small `FakeClock` helper class — never a `lambda`,
+  per CLAUDE.md's style rule — including the one test precise enough to actually distinguish "a
+  refusal was recorded" from "it wasn't," using three different timestamps rather than one
+  repeated instant) and 7 in `test_chat_route.py` (through the real route: the 21st request
+  refused with the right `Retry-After`, a different caller unaffected, 401s never counting, 422s
+  still counting, no leak of the token/secret/user id in the 429, and resuming after the window
+  passes via a monkeypatched clock on the real shared `limiter`). The full suite grew from 90 to
+  103 tests, all still passing offline. No shared store, daily budget, per-IP limit, new package,
+  or Docker change was added. Feature 2c's own `/speckit-analyze` report caught two issues in its
+  own `tasks.md` before any code was written: a real crash risk (deleting a dict key while
+  iterating that same dict during the sweep) and a constitution-alignment risk (wording that read
+  like a list comprehension, which CLAUDE.md's Simple And Readable rule asks to avoid — this
+  project was already burned by exactly that mistake once, in feature 1d2) — both fixed in
+  `tasks.md` before implementation.
+
 ## Next step
-1. Start feature 2c (rate limit) with `/speckit-specify`.
+1. Start feature 3a (mask card numbers) with `/speckit-specify`.
 
 ## Open questions
 * Compare to plan: should it run before the tool runs (stops a wrong call) or after (as the picture

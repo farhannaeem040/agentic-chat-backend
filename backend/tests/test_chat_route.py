@@ -212,3 +212,95 @@ def test_malformed_token_gives_401(caplog: pytest.LogCaptureFixture) -> None:
 def test_empty_body_with_no_token_gives_401_not_422() -> None:
     response = client.post("/api/v1/chat", json={})  # no token, and a body that would otherwise fail validation
     _assert_401(response)  # refused for its missing token, never for its missing message (FR-003)
+
+
+def test_default_limit_of_requests_all_succeed() -> None:
+    for _ in range(20):  # 20 = the real, unfaked shared limiter's default RATE_LIMIT_PER_MINUTE
+        response = client.post("/api/v1/chat", json={"message": REFUND_MESSAGE}, headers=AUTH_HEADER)
+        assert response.status_code == 200  # every one of the 20 succeeds (feature 2c, spec FR-001)
+
+
+def test_21st_request_is_refused_with_429_and_retry_after() -> None:
+    for _ in range(20):  # 20 = cus_8812's default limit; all of these succeed first
+        response = client.post("/api/v1/chat", json={"message": REFUND_MESSAGE}, headers=AUTH_HEADER)
+        assert response.status_code == 200
+
+    response = client.post("/api/v1/chat", json={"message": REFUND_MESSAGE}, headers=AUTH_HEADER)  # the 21st
+    assert response.status_code == 429  # 429 = the one rate-limit refusal status (spec FR-002)
+    assert response.json() == {"detail": "Too many requests"}  # the one fixed body, never the real reason
+    retry_after = response.headers["Retry-After"]  # retry_after = e.g. "60"; always present on a refusal
+    assert int(retry_after) >= 1  # a whole number of seconds, never less than one (spec FR-002)
+    assert response.headers["X-Request-ID"] != ""  # a real id is present on a 429 too (spec FR-005)
+
+
+def test_different_user_not_affected_by_rate_limit() -> None:
+    for _ in range(20):  # exhausts cus_8812's own limit
+        client.post("/api/v1/chat", json={"message": REFUND_MESSAGE}, headers=AUTH_HEADER)
+
+    other_token = build_valid_token(sub="cus_9999")  # other_token = a different caller entirely
+    response = client.post(
+        "/api/v1/chat",
+        json={"message": REFUND_MESSAGE},
+        headers={"Authorization": f"Bearer {other_token}"},
+    )
+    assert response.status_code == 200  # cus_9999's own request succeeds, unaffected (spec FR-006)
+
+
+def test_401_does_not_count_toward_limit() -> None:
+    for _ in range(25):  # 25 = more than RATE_LIMIT_PER_MINUTE; none of these ever reach the limiter
+        response = client.post("/api/v1/chat", json={"message": REFUND_MESSAGE})  # no Authorization header at all
+        assert response.status_code == 401
+
+    response = client.post("/api/v1/chat", json={"message": REFUND_MESSAGE}, headers=AUTH_HEADER)  # now, a valid token
+    assert response.status_code == 200  # still succeeds; the 25 earlier 401s never counted (spec FR-007)
+
+
+def test_422_counts_toward_limit() -> None:
+    for _ in range(20):  # 20 = cus_8812's default limit, each request with a body that fails validation
+        response = client.post("/api/v1/chat", json={"message": ""}, headers=AUTH_HEADER)  # "" fails min_length=1
+        assert response.status_code == 422
+
+    response = client.post("/api/v1/chat", json={"message": REFUND_MESSAGE}, headers=AUTH_HEADER)  # a 21st, valid body
+    assert response.status_code == 429  # refused, not 200 -> the 20 preceding 422s each still counted (spec FR-008)
+
+
+def test_429_body_and_headers_never_contain_sensitive_values(caplog: pytest.LogCaptureFixture) -> None:
+    token = AUTH_HEADER["Authorization"].removeprefix("Bearer ")  # token = the literal token text sent on every call
+    caplog.set_level(logging.DEBUG)  # captures every level, so a leak at any level would be caught
+
+    for _ in range(20):  # exhausts cus_8812's own limit
+        client.post("/api/v1/chat", json={"message": REFUND_MESSAGE}, headers=AUTH_HEADER)
+
+    response = client.post("/api/v1/chat", json={"message": REFUND_MESSAGE}, headers=AUTH_HEADER)  # the 21st, refused
+    assert response.status_code == 429
+    assert token not in response.text  # the caller's own token never appears in the response (spec FR-004)
+    assert token not in caplog.text  # ...nor anywhere in the logs (spec SC-005)
+    assert "test-jwt-secret-at-least-32-characters-long" not in response.text  # the fake JWT_SECRET never appears
+    assert "test-jwt-secret-at-least-32-characters-long" not in caplog.text
+    assert "cus_8812" not in response.text  # the caller's own user id never appears either (spec FR-004)
+    assert "cus_8812" not in caplog.text
+
+
+def test_user_allowed_again_after_window_passes_through_route(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.gateway.rate_limit import limiter  # limiter = the one shared instance the route actually uses
+
+    class FakeClock:
+        def __init__(self) -> None:
+            self.now = 0.0  # now = the current fake time, advanced directly by this test
+
+        def __call__(self) -> float:
+            return self.now  # called by limiter.check() exactly like time.monotonic()
+
+    fake_clock = FakeClock()
+    monkeypatch.setattr(limiter, "_clock", fake_clock)  # reverted automatically by pytest at test end
+
+    for _ in range(20):  # exhausts cus_8812's own limit, all at fake_clock.now == 0.0
+        response = client.post("/api/v1/chat", json={"message": REFUND_MESSAGE}, headers=AUTH_HEADER)
+        assert response.status_code == 200
+
+    refused = client.post("/api/v1/chat", json={"message": REFUND_MESSAGE}, headers=AUTH_HEADER)  # the 21st
+    assert refused.status_code == 429
+
+    fake_clock.now = 61.0  # simulate 61 seconds passing, no real waiting
+    resumed = client.post("/api/v1/chat", json={"message": REFUND_MESSAGE}, headers=AUTH_HEADER)
+    assert resumed.status_code == 200  # allowed again, once the window has passed (spec SC-004)

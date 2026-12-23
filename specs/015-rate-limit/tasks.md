@@ -35,7 +35,7 @@ structure already shows.
 **Purpose**: The one new, non-secret setting, in both places the project's settings-sync rule
 requires.
 
-- [ ] T001 In `backend/app/core/config.py`'s `Settings` class, add one new field:
+- [X] T001 In `backend/app/core/config.py`'s `Settings` class, add one new field:
   `rate_limit_per_minute: int = Field(default=20, ge=1, validation_alias=
   "RATE_LIMIT_PER_MINUTE")`, with a comment on the field line and one above it, e.g.
   `# rate_limit_per_minute = e.g. 20; optional (default 20), and ge=1 means Settings() raises if
@@ -46,14 +46,14 @@ requires.
   required var set) raises a `pydantic_core.ValidationError` naming `RATE_LIMIT_PER_MINUTE`; with
   `RATE_LIMIT_PER_MINUTE` unset entirely, `Settings().rate_limit_per_minute == 20`.
 
-- [ ] T002 [P] In `backend/.env.example`, add one new line, `RATE_LIMIT_PER_MINUTE=20`, directly
+- [X] T002 [P] In `backend/.env.example`, add one new line, `RATE_LIMIT_PER_MINUTE=20`, directly
   under the `JWT_SECRET=` line, with a comment above it reading, e.g.: `# RATE_LIMIT_PER_MINUTE:
   how many chat requests one caller may make per minute (feature 2, Gateway). Default is 20,
   minimum is 1. Not a secret.`
   **Check**: `uv run pytest tests/test_settings_sync.py -v` from `backend/` passes (this test is
   generic and needs no edit of its own, the same way it needed none for `JWT_SECRET`).
 
-- [ ] T003 [P] In the developer's own `backend/.env`, add the line `RATE_LIMIT_PER_MINUTE=20` —
+- [X] T003 [P] In the developer's own `backend/.env`, add the line `RATE_LIMIT_PER_MINUTE=20` —
   unlike `JWT_SECRET`, this value is not a secret and may be written directly and shown.
   **Check**: `backend/.env` contains the line `RATE_LIMIT_PER_MINUTE=20`.
 
@@ -67,7 +67,7 @@ phase can be tested before this.
 **⚠️ CRITICAL**: No user story test can be written until this phase is complete — before it,
 neither `test_rate_limit.py` nor any new `test_chat_route.py` test has anything to call.
 
-- [ ] T004 In a new file, `backend/app/gateway/rate_limit.py`, write the whole capability, with a
+- [X] T004 In a new file, `backend/app/gateway/rate_limit.py`, write the whole capability, with a
   header comment in this project's required shape and a comment on every line that does something,
   with an example value:
   - `import math`, `import threading`, `import time` (standard library only — plan.md Primary
@@ -99,7 +99,7 @@ neither `test_rate_limit.py` nor any new `test_chat_route.py` test has anything 
   **Check**: `uv run python -c "from app.gateway.rate_limit import RateLimiter, limiter"` from
   `backend/` runs with no error.
 
-- [ ] T005 In `backend/app/api/auth.py`, add one new dependency, beside `get_current_caller`
+- [X] T005 In `backend/app/api/auth.py`, add one new dependency, beside `get_current_caller`
   (research.md Decision 2), with a comment on every line that does something:
   - `from app.gateway.rate_limit import limiter` (new import, alongside the existing
     `app.gateway.token` one).
@@ -117,7 +117,7 @@ neither `test_rate_limit.py` nor any new `test_chat_route.py` test has anything 
   **Check**: `uv run python -c "from app.api.auth import enforce_rate_limit"` from `backend/` runs
   with no error.
 
-- [ ] T006 In `backend/app/api/chat.py`: change the import from `app.api.auth` to bring in
+- [X] T006 In `backend/app/api/chat.py`: change the import from `app.api.auth` to bring in
   `enforce_rate_limit` instead of `get_current_caller`, and change `post_chat`'s one dependency
   parameter from `Depends(get_current_caller)` to `Depends(enforce_rate_limit)` (the return type is
   still `TokenResult`, unchanged — `enforce_rate_limit` passes it straight through). Update the
@@ -126,7 +126,7 @@ neither `test_rate_limit.py` nor any new `test_chat_route.py` test has anything 
   **Check**: `uv run python -c "from app.api.chat import router"` from `backend/` runs with no
   error.
 
-- [ ] T007 In `backend/tests/conftest.py`, add one new `@pytest.fixture(autouse=True)` function,
+- [X] T007 In `backend/tests/conftest.py`, add one new `@pytest.fixture(autouse=True)` function,
   placed after the existing module-level `os.environ[...]` lines and `build_valid_token`, e.g.:
   ```python
   @pytest.fixture(autouse=True)
@@ -155,7 +155,7 @@ limit; every user story's own tests can now be written.
 **Independent Test**: Send the configured number of requests (default 20) from one verified caller
 within one minute, and confirm every one succeeds.
 
-- [ ] T008 [US1] In a new file, `backend/tests/test_rate_limit.py`, write
+- [X] T008 [US1] In a new file, `backend/tests/test_rate_limit.py`, write
   `test_requests_within_limit_are_allowed`: build `fake_now = [0.0]` and `clock = lambda:
   fake_now[0]`; construct `limiter = RateLimiter(max_per_minute=3, clock=clock)` (a fresh, private
   instance — never the shared module-level one, so this test needs no reset fixture to matter);
@@ -164,7 +164,7 @@ within one minute, and confirm every one succeeds.
   **Check**: `uv run pytest tests/test_rate_limit.py::test_requests_within_limit_are_allowed -v`
   from `backend/` passes.
 
-- [ ] T009 [US1] In `backend/tests/test_chat_route.py`, write
+- [X] T009 [US1] In `backend/tests/test_chat_route.py`, write
   `test_default_limit_of_requests_all_succeed`: send the refund-dispute message with `AUTH_HEADER`
   (the default `cus_8812` token) to `/api/v1/chat` exactly `20` times in a plain `for` loop (the
   real, unfaked shared `limiter`'s default `RATE_LIMIT_PER_MINUTE`, per T001); assert every one of
@@ -186,14 +186,14 @@ FR-002 through FR-004, FR-007, FR-008; SC-002, SC-003, SC-005, SC-006).
 refused with a wait time, a different caller is unaffected, and the refusal itself was never
 counted.
 
-- [ ] T010 [US2] In `backend/tests/test_rate_limit.py`, write
+- [X] T010 [US2] In `backend/tests/test_rate_limit.py`, write
   `test_request_over_limit_is_refused_with_wait_time`: `limiter = RateLimiter(max_per_minute=3,
   clock=lambda: 0.0)`; call `check("cus_8812")` three times (all `None`); call it a fourth time and
   assert the result equals `60` exactly (`math.ceil(0 + 60 - 0)`, research.md Decision 5).
   **Check**: `uv run pytest tests/test_rate_limit.py::test_request_over_limit_is_refused_with_wait_time -v`
   from `backend/` passes.
 
-- [ ] T011 [US2] In `backend/tests/test_rate_limit.py`, write
+- [X] T011 [US2] In `backend/tests/test_rate_limit.py`, write
   `test_refusal_does_not_record_a_request` — the precise, distinguishing test from research.md:
   build `fake_now = [0.0]`, `clock = lambda: fake_now[0]`,
   `limiter = RateLimiter(max_per_minute=2, clock=clock)`; call `check("cus_8812")` at `fake_now[0]
@@ -209,7 +209,7 @@ counted.
   **Check**: `uv run pytest tests/test_rate_limit.py::test_refusal_does_not_record_a_request -v`
   from `backend/` passes.
 
-- [ ] T012 [US2] In `backend/tests/test_rate_limit.py`, write
+- [X] T012 [US2] In `backend/tests/test_rate_limit.py`, write
   `test_different_user_is_not_affected`: `limiter = RateLimiter(max_per_minute=1, clock=lambda:
   0.0)`; call `check("cus_8812")` (allowed), then `check("cus_8812")` again (refused); call
   `check("cus_9999")` and assert it returns `None` — a different user id is never affected by
@@ -217,7 +217,7 @@ counted.
   **Check**: `uv run pytest tests/test_rate_limit.py::test_different_user_is_not_affected -v` from
   `backend/` passes.
 
-- [ ] T013 [US2] In `backend/tests/test_chat_route.py`, write
+- [X] T013 [US2] In `backend/tests/test_chat_route.py`, write
   `test_21st_request_is_refused_with_429_and_retry_after`: send 20 requests with `AUTH_HEADER`
   (all succeed, same as T009); send a 21st; assert `status_code == 429`,
   `response.json() == {"detail": "Too many requests"}`, and `"Retry-After" in response.headers`
@@ -226,14 +226,14 @@ counted.
   **Check**: `uv run pytest tests/test_chat_route.py::test_21st_request_is_refused_with_429_and_retry_after -v`
   from `backend/` passes.
 
-- [ ] T014 [US2] In `backend/tests/test_chat_route.py`, write
+- [X] T014 [US2] In `backend/tests/test_chat_route.py`, write
   `test_different_user_not_affected_by_rate_limit`: send 20 requests with `AUTH_HEADER` (`cus_8812`
   exhausts their limit); send one more request using a token for a different `sub` (e.g.
   `build_valid_token(sub="cus_9999")`); assert that one succeeds with `status_code == 200`.
   **Check**: `uv run pytest tests/test_chat_route.py::test_different_user_not_affected_by_rate_limit -v`
   from `backend/` passes.
 
-- [ ] T015 [US2] In `backend/tests/test_chat_route.py`, write
+- [X] T015 [US2] In `backend/tests/test_chat_route.py`, write
   `test_401_does_not_count_toward_limit`: send 25 requests with **no** `Authorization` header at
   all (each gets `401`, more than `RATE_LIMIT_PER_MINUTE`); then send one request with a valid
   token for `cus_8812`; assert it succeeds with `status_code == 200` — no number of 401s ever
@@ -241,7 +241,7 @@ counted.
   **Check**: `uv run pytest tests/test_chat_route.py::test_401_does_not_count_toward_limit -v`
   from `backend/` passes.
 
-- [ ] T016 [US2] In `backend/tests/test_chat_route.py`, write `test_422_counts_toward_limit`: send
+- [X] T016 [US2] In `backend/tests/test_chat_route.py`, write `test_422_counts_toward_limit`: send
   20 requests with `AUTH_HEADER` and an invalid body (e.g. `json={"message": ""}`, each gets
   `422`); send a 21st request with `AUTH_HEADER` and a **valid** body; assert it is refused with
   `status_code == 429`, not `200` — proving the 20 preceding `422`s each still counted (spec
@@ -249,7 +249,7 @@ counted.
   **Check**: `uv run pytest tests/test_chat_route.py::test_422_counts_toward_limit -v` from
   `backend/` passes.
 
-- [ ] T017 [US2] In `backend/tests/test_chat_route.py`, write
+- [X] T017 [US2] In `backend/tests/test_chat_route.py`, write
   `test_429_body_and_headers_never_contain_sensitive_values(caplog)`: exhaust `cus_8812`'s limit
   (20 requests with `AUTH_HEADER`), `caplog.set_level(logging.DEBUG)`, then send the 21st; assert
   the `429` response's full text, and `caplog.text`, contain neither the literal token string used
@@ -272,7 +272,7 @@ abandoned caller (spec FR-001 Edge Cases; SC-004).
 **Independent Test**: Exhaust a caller's limit, let the full window elapse, and confirm that same
 caller's next request succeeds.
 
-- [ ] T018 [US3] In `backend/tests/test_rate_limit.py`, write
+- [X] T018 [US3] In `backend/tests/test_rate_limit.py`, write
   `test_user_is_allowed_again_after_window_passes`: `fake_now = [0.0]`, `clock = lambda:
   fake_now[0]`, `limiter = RateLimiter(max_per_minute=1, clock=clock)`; call `check("cus_8812")`
   (allowed), then again (refused); set `fake_now[0] = 60.0` (the oldest request, at `t=0`, is now
@@ -281,7 +281,7 @@ caller's next request succeeds.
   **Check**: `uv run pytest tests/test_rate_limit.py::test_user_is_allowed_again_after_window_passes -v`
   from `backend/` passes.
 
-- [ ] T019 [US3] In `backend/tests/test_rate_limit.py`, write
+- [X] T019 [US3] In `backend/tests/test_rate_limit.py`, write
   `test_stale_user_entry_is_removed_from_memory`: `fake_now = [0.0]`, `clock = lambda:
   fake_now[0]`, `limiter = RateLimiter(max_per_minute=1, clock=clock)`; call
   `check("cus_8812")` (allowed; `limiter._requests` now has a `"cus_8812"` key); set `fake_now[0] =
@@ -292,7 +292,7 @@ caller's next request succeeds.
   **Check**: `uv run pytest tests/test_rate_limit.py::test_stale_user_entry_is_removed_from_memory -v`
   from `backend/` passes.
 
-- [ ] T020 [US3] In `backend/tests/test_chat_route.py`, write
+- [X] T020 [US3] In `backend/tests/test_chat_route.py`, write
   `test_user_allowed_again_after_window_passes_through_route(monkeypatch)`: import the shared
   `limiter` from `app.gateway.rate_limit`; `fake_now = [0.0]`;
   `monkeypatch.setattr(limiter, "_clock", lambda: fake_now[0])`; send 20 requests with
@@ -310,23 +310,23 @@ tests/test_rate_limit.py tests/test_chat_route.py -v` passes as one combined run
 
 **Purpose**: Confirm the whole feature together, and close out the slice's own documentation.
 
-- [ ] T021 Confirm `GET /healthz` and `GET /readyz` are still never subject to the rate limit (spec
+- [X] T021 Confirm `GET /healthz` and `GET /readyz` are still never subject to the rate limit (spec
   FR-009) — no code change and no new test; neither route was given the new dependency.
   **Check**: `uv run pytest tests/test_health.py tests/test_ready.py -v` from `backend/` — both
   existing tests still pass unchanged.
 
-- [ ] T022 Run the project's full offline test suite: `uv run pytest` from `backend/`. Report the
+- [X] T022 Run the project's full offline test suite: `uv run pytest` from `backend/`. Report the
   total pass count. Confirm it equals 90 (the count at the end of feature 2b) plus exactly 13 new
   tests (6 in `test_rate_limit.py` from T008/T010–T012/T018–T019, plus 7 in `test_chat_route.py`
   from T009/T013–T017/T020) — 103 in total, with no existing test's behavior changed.
   **Check**: `uv run pytest` from `backend/` reports 103 passed, 0 failed.
 
-- [ ] T023 Walk through `specs/015-rate-limit/quickstart.md` by hand, steps 1 through 5 (step 6 is
+- [X] T023 Walk through `specs/015-rate-limit/quickstart.md` by hand, steps 1 through 5 (step 6 is
   optional/manual), and report what was seen for each step (quote the actual command output, not
   just "it worked").
   **Check**: all five required quickstart steps behave exactly as quickstart.md describes.
 
-- [ ] T024 [P] Update `docs/status.md`: add one new bullet under "Where we are" for "Feature 2c,
+- [X] T024 [P] Update `docs/status.md`: add one new bullet under "Where we are" for "Feature 2c,
   Rate limit, is done, closing slice 2 (Gateway)," describing the new `RATE_LIMIT_PER_MINUTE`
   setting (default 20, not a secret), the new `RateLimiter` class and its one module-level
   `limiter` in `backend/app/gateway/rate_limit.py` (full-dict sweep on every call, so an abandoned
@@ -337,7 +337,7 @@ tests/test_rate_limit.py tests/test_chat_route.py -v` passes as one combined run
   **Check**: `docs/status.md`'s "Where we are" list has a new 2c bullet; its "Next step" line
   names feature 3.
 
-- [ ] T025 [P] Update `docs/roadmap.md`: change the `2c` row's **Status** column from `not started`
+- [X] T025 [P] Update `docs/roadmap.md`: change the `2c` row's **Status** column from `not started`
   to `done`.
   **Check**: the `2c` row in `docs/roadmap.md`'s table reads `done` in its last column.
 

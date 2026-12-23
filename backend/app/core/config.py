@@ -50,3 +50,9 @@ class Settings(BaseSettings):  # Settings = the one object holding all of the ap
     jwt_secret: SecretStr = Field(
         validation_alias="JWT_SECRET"  # validation_alias = "JWT_SECRET", named if missing
     )  # jwt_secret = e.g. SecretStr("a-48-character-random-string"); required, so building Settings() without it raises an error naming JWT_SECRET
+
+    rate_limit_per_minute: int = Field(
+        default=20,  # default = 20, used when RATE_LIMIT_PER_MINUTE is not set
+        ge=1,  # ge=1 -> building Settings() with RATE_LIMIT_PER_MINUTE=0 or less raises an error
+        validation_alias="RATE_LIMIT_PER_MINUTE",  # validation_alias = "RATE_LIMIT_PER_MINUTE", the env var name
+    )  # rate_limit_per_minute = e.g. 20; not a secret, so its value may be shown anywhere

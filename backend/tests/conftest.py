@@ -11,6 +11,7 @@ import os  # os = used to set env vars before any test module imports app.main
 import tempfile  # tempfile = creates a fresh temporary folder for LOG_DIR, e.g. "C:\\...\\Temp\\tmpabcdefg"
 
 import jwt  # jwt = PyJWT; build_valid_token() signs test tokens the same way a real one would be signed
+import pytest  # pytest = provides the autouse fixture below
 
 from app.core.config import Settings  # Settings = reads the fake JWT_SECRET set below, for build_valid_token()
 
@@ -33,3 +34,16 @@ def build_valid_token(sub: str = "cus_8812", role: str = "customer", expired: bo
     claims = {"sub": sub, "role": role, "exp": exp}  # claims = e.g. {"sub": "cus_8812", "role": "customer", "exp": <future>}
     secret = Settings().jwt_secret.get_secret_value()  # secret = read fresh from Settings(), never a repeated literal
     return jwt.encode(claims, secret, algorithm="HS256")  # returns a signed JWT string, e.g. "eyJhbGciOi..."
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limiter():
+    # autouse=True = runs before every single test in this folder, with no test needing to ask for it
+    from app.gateway.rate_limit import limiter  # limiter = feature 2c's one shared instance, imported here
+
+    # The shared limiter lives for the whole pytest session (built once, at import time) — exactly
+    # as production requires. Several existing tests already send chat requests as cus_8812; across
+    # a whole test session, their combined count would eventually exceed RATE_LIMIT_PER_MINUTE and
+    # fail with 429 for a reason that has nothing to do with what any one test actually checks.
+    limiter._requests.clear()  # clears every caller's recorded requests, e.g. {} before this test runs
+    yield  # the test itself runs here; nothing needs to happen afterward

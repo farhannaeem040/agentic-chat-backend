@@ -24,3 +24,9 @@ Card with and without spaces, a number that fails Luhn (left alone), each inject
 
 ## Follow up from feature 1d3
 * Feature 1d3 adds one debug log line with the full message text, only when `APP_ENV` is `local` or `test` (never in `prod`). It logs the raw text, before this node runs. When this feature adds card masking, move that debug call so it logs the masked text, and add a test that a card number never reaches the log.
+
+## Slices
+* 3a: Mask card numbers (IN-1, IN-4 for masking, the follow up above). Pure function in `safety/`, called by the Check input node. The debug log line moves into the node and logs the masked text.
+* 3b: Block prompt injection (IN-2, IN-4 for blocking, IN-5). A phrase file in `safety/`, a `blocked` status, and a graph edge from Check input straight to the end when blocked.
+* IN-3 (over 8,000 characters) is dropped from this feature: the chat route already rejects anything over 4,000 characters with 422 (feature 1d3), so the node could never see a longer message. Bring IN-3 back only if the route limit is raised above 8,000.
+* Feature 4 must store the cleaned message (the masked one), never the raw one.
