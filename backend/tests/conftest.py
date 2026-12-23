@@ -6,8 +6,13 @@
 # Sample input: none (runs automatically for every test in this folder and its subfolders).
 # Sample output: os.environ["APP_ENV"] == "test" and os.environ["POSTGRES_PORT"] == "59999" for the
 #                whole test session.
+import datetime  # datetime = builds a token's "exp" claim for build_valid_token() below
 import os  # os = used to set env vars before any test module imports app.main
 import tempfile  # tempfile = creates a fresh temporary folder for LOG_DIR, e.g. "C:\\...\\Temp\\tmpabcdefg"
+
+import jwt  # jwt = PyJWT; build_valid_token() signs test tokens the same way a real one would be signed
+
+from app.core.config import Settings  # Settings = reads the fake JWT_SECRET set below, for build_valid_token()
 
 os.environ["POSTGRES_DB"] = "test_db"  # POSTGRES_DB = fake; no real database by this name needs to exist
 os.environ["POSTGRES_USER"] = "test_user"  # POSTGRES_USER = fake; never a real credential
@@ -16,3 +21,15 @@ os.environ["POSTGRES_PORT"] = "59999"  # POSTGRES_PORT = 59999, a port nothing l
 os.environ["APP_ENV"] = "test"  # APP_ENV = "test", one of the three values Settings accepts
 os.environ["LOG_DIR"] = tempfile.mkdtemp()  # LOG_DIR = a fresh temp folder; tests never touch the real logs/ folder
 os.environ["JWT_SECRET"] = "test-jwt-secret-at-least-32-characters-long"  # JWT_SECRET = a fake, 43-character secret; real tokens in test_gateway_token.py are signed with this same value, never a real one
+
+
+def build_valid_token(sub: str = "cus_8812", role: str = "customer", expired: bool = False) -> str:
+    # sub = e.g. "cus_8812"; role = e.g. "customer"; expired = True to build an already-expired token
+    now = datetime.datetime.now(datetime.timezone.utc)  # now = the current, timezone-aware moment
+    if expired:
+        exp = now - datetime.timedelta(minutes=5)  # exp = 5 minutes in the past -> an expired token
+    else:
+        exp = now + datetime.timedelta(minutes=5)  # exp = 5 minutes from now -> a token that is still valid
+    claims = {"sub": sub, "role": role, "exp": exp}  # claims = e.g. {"sub": "cus_8812", "role": "customer", "exp": <future>}
+    secret = Settings().jwt_secret.get_secret_value()  # secret = read fresh from Settings(), never a repeated literal
+    return jwt.encode(claims, secret, algorithm="HS256")  # returns a signed JWT string, e.g. "eyJhbGciOi..."
