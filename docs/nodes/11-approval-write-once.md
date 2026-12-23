@@ -23,3 +23,6 @@ A step that changes data waits for a person to approve it, checks the facts agai
 
 ## Tests
 Pause and resume after a restart, double approval, reject, changed facts, wrong role, escalation flag after the deadline.
+
+## Test that assumes the model is fooled (from the feature 3 decision)
+* A fake model provider returns a plan with a write step the user never asked for. The test passes only if the write waits for the user's approval and nothing is written without it.

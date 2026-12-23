@@ -1,6 +1,6 @@
 # 0002: No separate intent step
 
-**Decision:** There is no intent router. Check input only masks card data and blocks prompt injection.
+**Decision:** There is no intent router. Check input is deferred (2026-12-23): it passes the message on unchanged for now. Card masking was dropped. See `docs/nodes/03-check-input.md`.
 
 **Why:** The Planner already works out the goal, so a separate intent step does the same job twice and adds a model call.
 

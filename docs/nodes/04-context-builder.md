@@ -29,3 +29,12 @@ Collect what the model needs and nothing more: the system prompt, the tools this
 
 ## Tests
 Customer role gets the billing tools. A role with no tools gets an empty list. History is cut to 10. Another user's thread is never loaded.
+
+## Slices
+* 4a: Role and fixed context. The role comes from the token (feature 2b kept it for this). CTX-1, CTX-5, CTX-6, and an empty documents list (CTX-4). No database.
+* 4b: Threads and saved messages. A `thread_id` in the request (optional), thread ownership check, saving the user message and the reply, and returning the thread id. This needs the layer rule for `db` to change: today no file outside `db/` may import it, but `services` must call it. Decide in the 4b spec (see below).
+* 4c: History in the context. CTX-2 and CTX-3. The last 10 messages of this thread, oldest dropped first when too long (a simple character budget, no tokenizer).
+
+## Note for 4b: the db layer rule
+* The layer rule test (feature 1e) forbids every import of `db` from outside `db/`. The intent in CLAUDE.md was "only `db/` runs SQL". So in 4b, allow `services` to import `db` (functions only, no SQL elsewhere), keep `api` forbidden, and fix the known exception `api/ready.py` by moving it behind a service.
+* Messages are stored as received (no masking, see feature 3).
