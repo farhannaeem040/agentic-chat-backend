@@ -2,7 +2,7 @@
 
 Rewritten at the end of every session. Keep it under one page. Link to the roadmap for progress, do not copy it here.
 
-**Last updated:** 2026-12-21
+**Last updated:** 2026-12-23
 
 ## Where we are
 * Feature 1a, Run a web app, is done. `backend/` is a uv project (FastAPI + uvicorn, pytest +
@@ -151,8 +151,32 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
   suite is 61 tests (59 from before this feature, plus these 2 new ones). No app code was changed
   to fix a layer violation, and no new package was added.
 
+* Feature 2a, Read a token, is done, opening slice 2 (Gateway). A new required setting,
+  `JWT_SECRET` (a `SecretStr`, no default), was added to `Settings` and to `backend/.env.example`
+  with a comment explaining how to generate one; the developer's own `backend/.env` was given a
+  freshly generated value by a script, never printed. A new top-level layer, `backend/app/gateway/`
+  (added to CLAUDE.md's Folders line and to the layer-rule test's `ALLOWED_TARGETS` as `"gateway":
+  ["core"]`), holds the whole capability in one file, `token.py`: `TokenRejected` (one plain error,
+  always the fixed message `"token rejected"`, never the token or the secret), `TokenResult`
+  (`user_id`, `role`), and `read_token(token: str) -> TokenResult`. `read_token` decodes an
+  HS256-signed JWT with PyJWT (the one new dependency), requires `exp`, `sub` and `role` to all be
+  present and not expired, and rejects everything else the same way: a missing or empty token
+  (checked before decoding), an expired token, a token signed with the wrong secret or a different
+  algorithm (including an unsigned "alg: none" token and one signed with HS512), a malformed
+  string, a token missing `sub` or `role` entirely, and a token whose `sub` or `role` is present
+  but empty or not a string. 13 new offline tests in `backend/tests/test_gateway_token.py` (one
+  valid case, twelve rejection cases) build their own tokens with a fake `JWT_SECRET` set in
+  `conftest.py`, and each rejection test asserts the error's message is exactly `"token rejected"`
+  — never the token, never the secret. The full suite grew from 62 to 75 tests, all still passing
+  offline. Nothing outside `gateway/` imports it yet — `api` is deliberately not given permission
+  in the layer rule — since no route, middleware, 401 response, rate limiting, or chat-service
+  change was made; the chat route's placeholder user id is untouched. Feature 2a's own analysis
+  (`/speckit-analyze`) flagged one documentation-only inconsistency (a stale Acceptance Scenario
+  in `specs/013-read-token/spec.md` listing 7 of the spec's 10 rejection categories) that does not
+  affect what was built or tested, left unresolved for a future edit.
+
 ## Next step
-1. Start feature 2a (read a token) with `/speckit-specify`.
+1. Start feature 2b (protect the chat route) with `/speckit-specify`.
 
 ## Open questions
 * Compare to plan: should it run before the tool runs (stops a wrong call) or after (as the picture
