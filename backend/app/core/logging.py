@@ -99,9 +99,8 @@ def log_database_not_ready(error_class: str) -> None:
 # allowed exception to the no-leak rule, and the prod check below is why that exception is still
 # safe: it is the first thing this function does, before the logger is touched at all, so a message
 # can never reach a log line while app_env="prod" — however the ambient log level is set elsewhere.
-# Feature 3 (docs/nodes/03-check-input.md's "Follow up from feature 1d3" note) must move the one
-# place that calls this function so it passes the masked text, once card masking exists there,
-# instead of the raw text this function receives today.
+# The one place that calls this function passes the raw text. No input is masked (decision of
+# 2026-12-23, docs/nodes/03-check-input.md), so this stays a local and test only debug aid.
 def log_message_for_debug(message: str, app_env: str) -> None:
     # message = e.g. "refund the extra payment for invoice INV-1043" — the caller's own free text
     # app_env = e.g. "local", "test" or "prod"
