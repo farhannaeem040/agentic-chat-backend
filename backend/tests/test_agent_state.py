@@ -8,6 +8,9 @@ from app.agent.state import AgentState  # AgentState = the one dataclass this fe
 
 EXPECTED_FIELDS = {  # EXPECTED_FIELDS = every field name mapped to its expected default, from data-model.md
     "user_id": "",
+    "user_name": "",
+    "role": "",
+    "language": "en",
     "message": "",
     "context": {},
     "plan": [],
@@ -19,10 +22,10 @@ EXPECTED_FIELDS = {  # EXPECTED_FIELDS = every field name mapped to its expected
 }
 
 
-def test_agent_state_has_exactly_nine_fields_with_defaults():
+def test_agent_state_has_exactly_twelve_fields_with_defaults():
     state = AgentState()  # state = AgentState() with no arguments, e.g. AgentState(user_id='', ...)
     field_names = {f.name for f in dataclasses.fields(state)}  # field_names = e.g. {"user_id", "message", ...}
-    assert field_names == set(EXPECTED_FIELDS.keys())  # exactly the nine names in data-model.md, no more, no fewer
+    assert field_names == set(EXPECTED_FIELDS.keys())  # exactly the twelve names in data-model.md, no more, no fewer
     for name, expected_default in EXPECTED_FIELDS.items():
         assert getattr(state, name) == expected_default  # e.g. state.status == "new"
 

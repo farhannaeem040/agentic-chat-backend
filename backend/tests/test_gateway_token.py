@@ -34,12 +34,35 @@ def _past_exp() -> datetime.datetime:
 
 def test_valid_token_returns_user_id_and_role() -> None:
     token = jwt.encode(
-        {"sub": "cus_8812", "role": "customer", "exp": _future_exp()},  # the project's own example customer
+        {"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "exp": _future_exp()},  # the project's own example customer
         SECRET,  # signed with the configured secret
         algorithm="HS256",  # the one accepted algorithm
     )  # token = a well-formed, correctly signed JWT
     result = read_token(token)  # result = what read_token makes of it
-    assert result == TokenResult(user_id="cus_8812", role="customer")  # exactly the right identity
+    assert result == TokenResult(user_id="cus_8812", role="customer", user_name="Sara Khan", language="en")  # exactly the right identity
+
+
+def test_valid_token_with_language_returns_it() -> None:
+    token = jwt.encode(
+        {"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "language": "ar", "exp": _future_exp()},
+        SECRET,
+        algorithm="HS256",
+    )  # token = a well-formed, correctly signed JWT carrying an explicit language
+    result = read_token(token)  # result = what read_token makes of it
+    assert result == TokenResult(user_id="cus_8812", role="customer", user_name="Sara Khan", language="ar")  # exactly the right identity
+
+
+def test_valid_token_without_language_defaults_to_en() -> None:
+    token = jwt.encode(
+        {"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "exp": _future_exp()},  # no "language" key at all
+        SECRET,
+        algorithm="HS256",
+    )
+    result = read_token(token)  # result = what read_token makes of it
+    assert result.language == "en"  # absent language claim defaults to "en"
+    assert result.user_id == "cus_8812"  # every other field is unchanged
+    assert result.role == "customer"
+    assert result.user_name == "Sara Khan"
 
 
 # ---------------------------------------------------------------------------
@@ -146,6 +169,60 @@ def test_token_with_numeric_sub_is_rejected() -> None:
 def test_token_with_empty_role_is_rejected() -> None:
     token = jwt.encode(
         {"sub": "cus_8812", "role": "", "exp": _future_exp()},  # role = "", present but empty
+        SECRET,
+        algorithm="HS256",
+    )
+    _assert_rejected_safely(token, SECRET)
+
+
+def test_token_with_no_name_is_rejected() -> None:
+    token = jwt.encode(
+        {"sub": "cus_8812", "role": "customer", "exp": _future_exp()},  # no "name" claim at all
+        SECRET,
+        algorithm="HS256",
+    )
+    _assert_rejected_safely(token, SECRET)
+
+
+def test_token_with_empty_name_is_rejected() -> None:
+    token = jwt.encode(
+        {"sub": "cus_8812", "name": "", "role": "customer", "exp": _future_exp()},  # name = "", present but empty
+        SECRET,
+        algorithm="HS256",
+    )
+    _assert_rejected_safely(token, SECRET)
+
+
+def test_token_with_numeric_name_is_rejected() -> None:
+    token = jwt.encode(
+        {"sub": "cus_8812", "name": 8812, "role": "customer", "exp": _future_exp()},  # name = 8812, a number, not a string
+        SECRET,
+        algorithm="HS256",
+    )
+    _assert_rejected_safely(token, SECRET)
+
+
+def test_token_with_unsupported_language_is_rejected() -> None:
+    token = jwt.encode(
+        {"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "language": "fr", "exp": _future_exp()},  # language = "fr", not accepted
+        SECRET,
+        algorithm="HS256",
+    )
+    _assert_rejected_safely(token, SECRET)
+
+
+def test_token_with_non_string_language_is_rejected() -> None:
+    token = jwt.encode(
+        {"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "language": 7, "exp": _future_exp()},  # language = 7, a number, not a string
+        SECRET,
+        algorithm="HS256",
+    )
+    _assert_rejected_safely(token, SECRET)
+
+
+def test_token_with_empty_language_is_rejected() -> None:
+    token = jwt.encode(
+        {"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "language": "", "exp": _future_exp()},  # language = "", present but empty
         SECRET,
         algorithm="HS256",
     )

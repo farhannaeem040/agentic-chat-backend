@@ -59,7 +59,7 @@ def test_message_at_length_limit_is_accepted() -> None:
 def test_extra_field_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
     was_called = []  # was_called = filled in by fake_run_chat below, if it is ever called at all
 
-    def fake_run_chat(message: str, user_id: str) -> str:
+    def fake_run_chat(message: str, user_id: str, user_name: str = "", role: str = "", language: str = "en") -> str:
         was_called.append(True)  # proves run_chat was reached, which this test asserts never happens
         return "Not built yet"
 
@@ -90,7 +90,7 @@ def test_route_file_does_not_import_agent() -> None:
 def test_user_id_reaching_run_chat_is_the_tokens_sub(monkeypatch: pytest.MonkeyPatch) -> None:
     recorded = {}  # recorded = filled in by fake_run_chat below, e.g. {"user_id": "cus_8812"}
 
-    def fake_run_chat(message: str, user_id: str) -> str:
+    def fake_run_chat(message: str, user_id: str, user_name: str = "", role: str = "", language: str = "en") -> str:
         # message/user_id = whatever the route actually passed, e.g. "...", "cus_8812"
         recorded["user_id"] = user_id  # captures the one value this test needs to check
         return "Not built yet"  # same fixed placeholder reply the real run_chat returns today
@@ -105,6 +105,58 @@ def test_user_id_reaching_run_chat_is_the_tokens_sub(monkeypatch: pytest.MonkeyP
     assert response.status_code == 200  # the call still succeeds, the fake stands in for run_chat
     assert response.json() == {"reply": "Not built yet"}  # the route's own response is unchanged
     assert recorded["user_id"] == "cus_8812"  # the verified token's own sub, never a placeholder, never the body
+
+
+def test_extra_identity_fields_in_body_are_rejected() -> None:
+    body = {  # three fields ChatRequest does not define at all
+        "message": "hi",
+        "user_name": "Someone Else",
+        "role": "admin",
+        "language": "ar",
+    }
+    response = client.post("/api/v1/chat", json=body, headers=AUTH_HEADER)
+    assert response.status_code == 422  # extra="forbid" rejects every one of these (spec FR-002/Edge Cases)
+
+
+def test_state_built_for_request_holds_tokens_identity(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured = {}  # captured = filled in by spy_agent_state below, e.g. {"user_id": "cus_8812", ...}
+
+    def spy_agent_state(**kwargs):
+        captured.update(kwargs)  # records every keyword AgentState was actually constructed with
+        from app.agent.state import AgentState as RealAgentState  # imported here to avoid a module-level cycle
+
+        return RealAgentState(**kwargs)  # the real graph still runs, unaffected by this spy
+
+    monkeypatch.setattr(chat_service, "AgentState", spy_agent_state)  # patches AgentState as chat_service sees it
+    token = build_valid_token(sub="cus_8812", role="customer", name="Sara Khan", language="ar")
+    response = client.post(
+        "/api/v1/chat",
+        json={"message": REFUND_MESSAGE},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 200  # the real graph still ran successfully
+    assert captured["user_name"] == "Sara Khan"  # the token's own name reached AgentState
+    assert captured["role"] == "customer"  # the token's own role reached AgentState
+    assert captured["language"] == "ar"  # the token's own language reached AgentState
+
+
+# NAME_MARKER is deliberately not DISTINCTIVE_TEXT below, nor any other file's own marker text — all
+# tests in one pytest run share one day's log file, so reusing a marker would make an unrelated
+# test see this text too.
+NAME_MARKER = "distinctive-name-marker-9c1f-feature-4a"
+
+
+def test_name_never_appears_in_logs_at_info_or_above(caplog: pytest.LogCaptureFixture) -> None:
+    token = build_valid_token(sub="cus_8812", role="customer", name=NAME_MARKER)
+    caplog.set_level(logging.DEBUG)  # captures every level, so a leak at any level would be caught
+    response = client.post(
+        "/api/v1/chat",
+        json={"message": REFUND_MESSAGE},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 200
+    assert NAME_MARKER not in caplog.text  # the name never reaches any log line (spec FR-009)
+    assert NAME_MARKER not in response.text  # ...nor the response body
 
 
 # DISTINCTIVE_TEXT is deliberately not the project's shared "refund the extra payment..." sample

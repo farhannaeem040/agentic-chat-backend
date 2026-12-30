@@ -8,11 +8,11 @@
 # enforce_rate_limit() depends on get_current_caller(), so it only ever runs for an
 # already-verified caller, and a 401 always wins over a 429. It calls feature 2c's shared
 # limiter.check() with that caller's own user id; a refusal raises the one fixed 429.
-# Returns: get_current_caller() returns a TokenResult (user_id, role) on success, or raises
-#          HTTPException(401). enforce_rate_limit() returns that same TokenResult unchanged on
-#          success, or raises HTTPException(429).
+# Returns: get_current_caller() returns a TokenResult (user_id, role, user_name, language) on
+#          success, or raises HTTPException(401). enforce_rate_limit() returns that same
+#          TokenResult unchanged on success, or raises HTTPException(429).
 # Sample input: authorization = "Bearer <a JWT signed with the project's JWT_SECRET>"
-# Sample output: TokenResult(user_id="cus_8812", role="customer")
+# Sample output: TokenResult(user_id="cus_8812", role="customer", user_name="Sara Khan", language="ar")
 from fastapi import Depends, Header, HTTPException  # Depends = wires enforce_rate_limit onto get_current_caller
 
 from app.gateway.rate_limit import limiter  # limiter = feature 2c's one shared RateLimiter instance

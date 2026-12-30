@@ -3,8 +3,9 @@
 # Returns: an AgentState instance; nothing is persisted yet (no table, no row) — this feature only
 # defines its shape.
 # Sample input: AgentState() (no arguments) or AgentState(message="hello").
-# Sample output: AgentState(user_id='', message='hello', context={}, plan=[], step_index=0,
-#                results=[], replan_count=0, status='new', answer='').
+# Sample output: AgentState(user_id='', user_name='', role='', language='en', message='hello',
+#                context={}, plan=[], step_index=0, results=[], replan_count=0, status='new',
+#                answer='').
 from dataclasses import dataclass, field  # field = needed for default_factory, see context/plan/results below
 
 
@@ -13,6 +14,18 @@ class AgentState:
     # user_id = e.g. "cus_8812"; set only from the verified login token once a caller exists
     # (feature 1d3+) — never from the message text, per CLAUDE.md's non-negotiable rule.
     user_id: str = ""
+
+    # user_name = e.g. "Sara Khan"; set only from the verified login token's "name" claim.
+    # Nothing in the graph reads this yet (feature 4a only makes it arrive).
+    user_name: str = ""
+
+    # role = e.g. "customer"; set only from the verified login token's "role" claim.
+    # Nothing in the graph reads this yet (feature 4a only makes it arrive).
+    role: str = ""
+
+    # language = e.g. "ar"; set only from the verified login token's "language" claim, or "en" if
+    # the token had none. Nothing in the graph reads this yet (feature 4a only makes it arrive).
+    language: str = "en"
 
     # message = e.g. "hello"; what the user said this turn.
     message: str = ""

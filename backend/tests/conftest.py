@@ -24,14 +24,23 @@ os.environ["LOG_DIR"] = tempfile.mkdtemp()  # LOG_DIR = a fresh temp folder; tes
 os.environ["JWT_SECRET"] = "test-jwt-secret-at-least-32-characters-long"  # JWT_SECRET = a fake, 43-character secret; real tokens in test_gateway_token.py are signed with this same value, never a real one
 
 
-def build_valid_token(sub: str = "cus_8812", role: str = "customer", expired: bool = False) -> str:
+def build_valid_token(
+    sub: str = "cus_8812",
+    role: str = "customer",
+    expired: bool = False,
+    name: str = "Sara Khan",
+    language: str | None = None,
+) -> str:
     # sub = e.g. "cus_8812"; role = e.g. "customer"; expired = True to build an already-expired token
+    # name = e.g. "Sara Khan", always included; language = e.g. "ar", or None to omit the claim entirely
     now = datetime.datetime.now(datetime.timezone.utc)  # now = the current, timezone-aware moment
     if expired:
         exp = now - datetime.timedelta(minutes=5)  # exp = 5 minutes in the past -> an expired token
     else:
         exp = now + datetime.timedelta(minutes=5)  # exp = 5 minutes from now -> a token that is still valid
-    claims = {"sub": sub, "role": role, "exp": exp}  # claims = e.g. {"sub": "cus_8812", "role": "customer", "exp": <future>}
+    claims = {"sub": sub, "role": role, "name": name, "exp": exp}  # claims = e.g. {"sub": "cus_8812", "role": "customer", "name": "Sara Khan", "exp": <future>}
+    if language is not None:  # only add "language" when the caller asked for a specific value
+        claims["language"] = language  # claims["language"] = e.g. "ar"
     secret = Settings().jwt_secret.get_secret_value()  # secret = read fresh from Settings(), never a repeated literal
     return jwt.encode(claims, secret, algorithm="HS256")  # returns a signed JWT string, e.g. "eyJhbGciOi..."
 

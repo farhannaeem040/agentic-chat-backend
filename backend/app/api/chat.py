@@ -10,9 +10,11 @@
 # with 422, and this route is never called for those cases — though the request still counted
 # toward the caller's rate limit, since enforce_rate_limit already ran. For a valid token, rate
 # limit and body, this route calls exactly one function, run_chat(), from the services layer,
-# passing the verified caller's own user id, and wraps the answer in a ChatResponse. The route
-# itself holds no other logic — building the agent's starting state, running the graph, and
-# producing the answer text all happen inside run_chat(), not here.
+# passing the verified caller's own user id, name, role and language, and wraps the answer in a
+# ChatResponse. Those three new fields also reach the agent's starting state (feature 4a), though
+# nothing in the graph reads them yet. The route itself holds no other logic — building the agent's
+# starting state, running the graph, and producing the answer text all happen inside run_chat(),
+# not here.
 # Returns: 200 with {"reply": "<the agent's answer>"} for a valid token, rate limit and body; 401
 #          with {"detail": "Unauthorized"} for a missing/invalid token; 429 with {"detail": "Too
 #          many requests"} and a Retry-After header for a caller over their limit; FastAPI's own
@@ -47,5 +49,11 @@ def post_chat(
     request: ChatRequest,
     caller: TokenResult = Depends(enforce_rate_limit),  # caller = e.g. TokenResult(user_id="cus_8812", role="customer")
 ) -> ChatResponse:
-    reply = run_chat(request.message, user_id=caller.user_id)  # user_id = caller.user_id, e.g. "cus_8812"; never the body
+    reply = run_chat(
+        request.message,
+        user_id=caller.user_id,  # user_id = caller.user_id, e.g. "cus_8812"; never the body
+        user_name=caller.user_name,  # user_name = caller.user_name, e.g. "Sara Khan"; never the body
+        role=caller.role,  # role = caller.role, e.g. "customer"; never the body
+        language=caller.language,  # language = caller.language, e.g. "ar"; never the body
+    )
     return ChatResponse(reply=reply)  # response body, e.g. {"reply": "Not built yet"}

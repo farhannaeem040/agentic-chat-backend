@@ -2,7 +2,7 @@
 
 Rewritten at the end of every session. Keep it under one page. Link to the roadmap for progress, do not copy it here.
 
-**Last updated:** 2026-12-23 (feature 2c)
+**Last updated:** 2026-12-30 (feature 4a)
 
 ## Where we are
 * Feature 1a, Run a web app, is done. `backend/` is a uv project (FastAPI + uvicorn, pytest +
@@ -249,8 +249,33 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
   project was already burned by exactly that mistake once, in feature 1d2) — both fixed in
   `tasks.md` before implementation.
 
+* Feature 4a, Read name, role and language, is done. `TokenResult` (`backend/app/gateway/token.py`)
+  gained two new fields, `user_name` (no default, as mandatory as `user_id`/`role`) and `language`
+  (default `"en"`). `read_token()`'s one `jwt.decode(...)` call now also requires `name`; a missing,
+  empty, or non-string `name` is refused the same `TokenRejected("token rejected")` way as a bad
+  `sub` or `role`. The optional `language` claim defaults to `"en"` when absent, and is refused the
+  same way when present but not exactly `"en"` or `"ar"` (wrong-but-text, non-string, or empty).
+  `backend/app/api/auth.py` needed no logic change at all — `get_current_caller()` and
+  `enforce_rate_limit()` already return the whole `TokenResult` object, so the two new fields
+  reached every caller for free; only its header comment was updated. `AgentState`
+  (`backend/app/agent/state.py`) gained three new fields, `user_name`, `role` and `language` (all
+  plain defaults, `""`, `""`, `"en"`), placed right after `user_id`; nothing in the graph reads any
+  of them yet. `backend/app/services/chat_service.py`'s `run_chat()` and
+  `backend/app/api/chat.py`'s `post_chat` both now pass the token's `user_name`/`role`/`language`
+  through to `AgentState`, never from the request body — `ChatRequest`'s existing `extra="forbid"`
+  already rejected a body that tried to set any of them. A new test
+  (`test_name_never_appears_in_logs_at_info_or_above`) proves the caller's name never reaches a log
+  line captured at any level, closing a coverage gap this feature's own `/speckit-analyze` pass
+  found before any code was written (along with two other gaps: a non-string and an empty-string
+  `language` each needed their own dedicated rejection test, not just a wrong-but-text one). The
+  full suite grew from 103 to 116 tests, all passing offline (`uv run pytest` from `backend/`),
+  including `test_layer_rules.py`, untouched by this feature. The quickstart was walked by hand
+  end to end, including the two `curl.exe` checks against the real running app, and every step
+  behaved exactly as `specs/016-feature-read-name/quickstart.md` describes. No new package, no new
+  setting, and no new layer were added; RS256 signing stays feature 4b's job.
+
 ## Next step
-1. Start feature 4a (role and fixed context) with `/speckit-specify`. Feature 3 is deferred (see `docs/nodes/03-check-input.md`).
+1. Start feature 4b (Sign tokens with RS256) with `/speckit-specify`.
 
 ## Open questions
 * Compare to plan: should it run before the tool runs (stops a wrong call) or after (as the picture

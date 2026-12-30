@@ -27,9 +27,9 @@ def _assert_unauthorized(authorization) -> None:
 
 
 def test_valid_token_returns_token_result() -> None:
-    token = build_valid_token(sub="cus_8812", role="customer")  # token = a well-formed, correctly signed JWT
+    token = build_valid_token(sub="cus_8812", role="customer", name="Sara Khan")  # token = a well-formed, correctly signed JWT
     result = get_current_caller(authorization=f"Bearer {token}")  # result = what the dependency makes of it
-    assert result == TokenResult(user_id="cus_8812", role="customer")  # exactly the right identity
+    assert result == TokenResult(user_id="cus_8812", role="customer", user_name="Sara Khan", language="en")  # exactly the right identity
 
 
 def test_missing_header_is_rejected() -> None:
@@ -60,3 +60,17 @@ def test_wrong_signature_token_is_rejected() -> None:
 
 def test_malformed_token_is_rejected() -> None:
     _assert_unauthorized("Bearer not-a-jwt-at-all")  # plain text, not a JWT shape at all
+
+
+def test_token_with_no_name_is_rejected() -> None:
+    exp = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=5)  # exp = 5 minutes from now
+    claims = {"sub": "cus_8812", "role": "customer", "exp": exp}  # claims = no "name" claim at all
+    token = jwt.encode(claims, Settings().jwt_secret.get_secret_value(), algorithm="HS256")  # signed with the real test secret
+    _assert_unauthorized(f"Bearer {token}")
+
+
+def test_token_with_unsupported_language_is_rejected() -> None:
+    exp = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=5)  # exp = 5 minutes from now
+    claims = {"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "language": "fr", "exp": exp}  # language = "fr", not accepted
+    token = jwt.encode(claims, Settings().jwt_secret.get_secret_value(), algorithm="HS256")  # signed with the real test secret
+    _assert_unauthorized(f"Bearer {token}")

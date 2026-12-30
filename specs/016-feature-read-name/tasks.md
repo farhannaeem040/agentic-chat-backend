@@ -48,7 +48,7 @@ can be tested before this.
 **⚠️ CRITICAL**: No user story test can be written until this phase is complete — before it,
 neither the new valid-token cases nor the new refusal cases have anything new to call.
 
-- [ ] T001 In `backend/app/gateway/token.py`, extend `TokenResult` and `read_token()`, with a
+- [X] T001 In `backend/app/gateway/token.py`, extend `TokenResult` and `read_token()`, with a
   comment on every line that does something and an example value (CLAUDE.md style rule):
   - `TokenResult` gains two fields, appended after the existing two, in this exact order:
     `user_id`, `role`, `user_name: str` (no default — as mandatory as `user_id`/`role`;
@@ -78,7 +78,7 @@ neither the new valid-token cases nor the new refusal cases have anything new to
   **Check**: `uv run python -c "from app.gateway.token import TokenResult, read_token"` from
   `backend/` runs with no error.
 
-- [ ] T002 In `backend/app/api/auth.py`, update only the file's header comment (no logic change —
+- [X] T002 In `backend/app/api/auth.py`, update only the file's header comment (no logic change —
   research.md Decision 3: `get_current_caller()` and `enforce_rate_limit()` already `return` the
   whole `TokenResult` object unchanged, so T001's new fields reach this file's callers for free).
   Change the "Sample output" line from `TokenResult(user_id="cus_8812", role="customer")` to
@@ -86,7 +86,7 @@ neither the new valid-token cases nor the new refusal cases have anything new to
   **Check**: `git diff backend/app/api/auth.py` shows only the comment line changed — no line
   starting with anything other than `#` is touched.
 
-- [ ] T003 [P] In `backend/tests/conftest.py`, extend `build_valid_token()`:
+- [X] T003 [P] In `backend/tests/conftest.py`, extend `build_valid_token()`:
   - Add `name: str = "Sara Khan"` as a new parameter (so every existing caller that does not pass
     `name` still gets a valid one — research.md Decision 5).
   - Add `language: str | None = None` as a new parameter — `None` (the default) omits the
@@ -97,7 +97,7 @@ neither the new valid-token cases nor the new refusal cases have anything new to
   **Check**: `uv run python -c "from tests.conftest import build_valid_token; print(build_valid_token())"`
   from `backend/` runs with no error and prints a JWT string.
 
-- [ ] T004 Update the two pre-existing "valid token" assertions that T001 changes the shape of, so
+- [X] T004 Update the two pre-existing "valid token" assertions that T001 changes the shape of, so
   the full suite is green again before any story work begins:
   - In `backend/tests/test_gateway_token.py`'s `test_valid_token_returns_user_id_and_role`: add
     `"name": "Sara Khan"` to the token's claims dict, and change the assertion to
@@ -125,7 +125,7 @@ only the user id and role it yielded before this feature (spec FR-001; SC-001, S
 exactly that user id, name, role and language; and confirm a token with no language claim at all
 reads with language `en`.
 
-- [ ] T005 [US1] In `backend/tests/test_gateway_token.py`, write
+- [X] T005 [US1] In `backend/tests/test_gateway_token.py`, write
   `test_valid_token_with_language_returns_it`: build a token with
   `{"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "language": "ar", "exp": _future_exp()}`,
   signed with `SECRET`; call `read_token(token)`; assert the result equals
@@ -133,7 +133,7 @@ reads with language `en`.
   **Check**: `uv run pytest tests/test_gateway_token.py::test_valid_token_with_language_returns_it -v`
   from `backend/` passes.
 
-- [ ] T006 [US1] In `backend/tests/test_gateway_token.py`, write
+- [X] T006 [US1] In `backend/tests/test_gateway_token.py`, write
   `test_valid_token_without_language_defaults_to_en`: build a token with
   `{"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "exp": _future_exp()}` (no
   `"language"` key at all), signed with `SECRET`; call `read_token(token)`; assert
@@ -157,20 +157,20 @@ produced, no more specific message leaked (spec FR-003, FR-004, FR-005; SC-002, 
 second token that is otherwise genuine but gives language `fr`, and confirm both are refused the
 same single way every other bad token is refused, with no identity produced from either.
 
-- [ ] T007 [US2] In `backend/tests/test_gateway_token.py`, write `test_token_with_no_name_is_rejected`:
+- [X] T007 [US2] In `backend/tests/test_gateway_token.py`, write `test_token_with_no_name_is_rejected`:
   build a token with `{"sub": "cus_8812", "role": "customer", "exp": _future_exp()}` (no `"name"`
   claim at all), signed with `SECRET`; call `_assert_rejected_safely(token, SECRET)` (the file's
   existing helper — same pattern as `test_token_with_no_sub_is_rejected`).
   **Check**: `uv run pytest tests/test_gateway_token.py::test_token_with_no_name_is_rejected -v`
   from `backend/` passes.
 
-- [ ] T008 [US2] In `backend/tests/test_gateway_token.py`, write `test_token_with_empty_name_is_rejected`:
+- [X] T008 [US2] In `backend/tests/test_gateway_token.py`, write `test_token_with_empty_name_is_rejected`:
   build a token with `{"sub": "cus_8812", "name": "", "role": "customer", "exp": _future_exp()}`
   (`name` present but empty), signed with `SECRET`; call `_assert_rejected_safely(token, SECRET)`.
   **Check**: `uv run pytest tests/test_gateway_token.py::test_token_with_empty_name_is_rejected -v`
   from `backend/` passes.
 
-- [ ] T009 [US2] In `backend/tests/test_gateway_token.py`, write
+- [X] T009 [US2] In `backend/tests/test_gateway_token.py`, write
   `test_token_with_numeric_name_is_rejected`: build a token with
   `{"sub": "cus_8812", "name": 8812, "role": "customer", "exp": _future_exp()}` (`name` present but
   a number, not a string — same pattern as the file's existing `test_token_with_numeric_sub_is_rejected`),
@@ -178,14 +178,14 @@ same single way every other bad token is refused, with no identity produced from
   **Check**: `uv run pytest tests/test_gateway_token.py::test_token_with_numeric_name_is_rejected -v`
   from `backend/` passes.
 
-- [ ] T010 [US2] In `backend/tests/test_gateway_token.py`, write
+- [X] T010 [US2] In `backend/tests/test_gateway_token.py`, write
   `test_token_with_unsupported_language_is_rejected`: build a token with
   `{"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "language": "fr", "exp": _future_exp()}`,
   signed with `SECRET`; call `_assert_rejected_safely(token, SECRET)`.
   **Check**: `uv run pytest tests/test_gateway_token.py::test_token_with_unsupported_language_is_rejected -v`
   from `backend/` passes.
 
-- [ ] T011 [US2] In `backend/tests/test_gateway_token.py`, write
+- [X] T011 [US2] In `backend/tests/test_gateway_token.py`, write
   `test_token_with_non_string_language_is_rejected`: build a token with
   `{"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "language": 7, "exp": _future_exp()}`
   (`language` present but a number, not a string — the spec's own Edge Cases call this out by name,
@@ -194,7 +194,7 @@ same single way every other bad token is refused, with no identity produced from
   **Check**: `uv run pytest tests/test_gateway_token.py::test_token_with_non_string_language_is_rejected -v`
   from `backend/` passes.
 
-- [ ] T012 [US2] In `backend/tests/test_gateway_token.py`, write
+- [X] T012 [US2] In `backend/tests/test_gateway_token.py`, write
   `test_token_with_empty_language_is_rejected`: build a token with
   `{"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "language": "", "exp": _future_exp()}`
   (`language` present but an empty string — the spec's Edge Cases explicitly distinguish this from
@@ -203,7 +203,7 @@ same single way every other bad token is refused, with no identity produced from
   **Check**: `uv run pytest tests/test_gateway_token.py::test_token_with_empty_language_is_rejected -v`
   from `backend/` passes.
 
-- [ ] T013 [US2] In `backend/tests/test_api_auth.py`, write `test_token_with_no_name_is_rejected`:
+- [X] T013 [US2] In `backend/tests/test_api_auth.py`, write `test_token_with_no_name_is_rejected`:
   build a raw token with `jwt.encode({"sub": "cus_8812", "role": "customer", "exp": <future>},
   Settings().jwt_secret.get_secret_value(), algorithm="HS256")` (no `name` claim); call
   `_assert_unauthorized(f"Bearer {token}")` (the file's existing helper) to confirm
@@ -212,7 +212,7 @@ same single way every other bad token is refused, with no identity produced from
   **Check**: `uv run pytest tests/test_api_auth.py::test_token_with_no_name_is_rejected -v` from
   `backend/` passes.
 
-- [ ] T014 [US2] In `backend/tests/test_api_auth.py`, write
+- [X] T014 [US2] In `backend/tests/test_api_auth.py`, write
   `test_token_with_unsupported_language_is_rejected`: build a raw token with
   `jwt.encode({"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "language": "fr",
   "exp": <future>}, Settings().jwt_secret.get_secret_value(), algorithm="HS256")`; call
@@ -238,7 +238,7 @@ language, and confirm the turn's carried-forward information (`AgentState`) hold
 role and language; confirm a request body that also tries to set its own `user_name` or `role` has
 no effect; and confirm the name never appears in a log captured at INFO level or above.
 
-- [ ] T015 [US3] In `backend/app/agent/state.py`, add three new fields to `AgentState`, placed
+- [X] T015 [US3] In `backend/app/agent/state.py`, add three new fields to `AgentState`, placed
   right after `user_id` (grouping the caller's identity fields together): `user_name: str = ""`,
   `role: str = ""`, `language: str = "en"` — plain defaults, the same style every existing field
   already uses, so `AgentState()` with no arguments still always succeeds. Update the file's header
@@ -247,7 +247,7 @@ no effect; and confirm the name never appears in a log captured at INFO level or
   **Check**: `uv run python -c "from app.agent.state import AgentState; print(AgentState())"` from
   `backend/` runs with no error and shows the three new fields at their defaults.
 
-- [ ] T016 [US3] In `backend/tests/test_agent_state.py`, update `EXPECTED_FIELDS` to add
+- [X] T016 [US3] In `backend/tests/test_agent_state.py`, update `EXPECTED_FIELDS` to add
   `"user_name": ""`, `"role": "", "language": "en"` (matching T015's field order and defaults
   exactly), and update the test name/assertion that currently says "exactly nine fields" to say
   "exactly twelve fields" (the loop body itself needs no change — it already iterates
@@ -255,7 +255,7 @@ no effect; and confirm the name never appears in a log captured at INFO level or
   **Check**: `uv run pytest tests/test_agent_state.py -v` from `backend/` passes, covering all
   twelve fields.
 
-- [ ] T017 [US3] In `backend/app/services/chat_service.py`, change `run_chat()`'s signature from
+- [X] T017 [US3] In `backend/app/services/chat_service.py`, change `run_chat()`'s signature from
   `run_chat(message: str, user_id: str) -> str` to
   `run_chat(message: str, user_id: str, user_name: str = "", role: str = "", language: str = "en") -> str`
   (defaults match `AgentState`'s own, per research.md Decision 4 — so the two existing direct calls
@@ -267,7 +267,7 @@ no effect; and confirm the name never appears in a log captured at INFO level or
   **Check**: `uv run python -c "from app.services.chat_service import run_chat"` from `backend/`
   runs with no error.
 
-- [ ] T018 [US3] In `backend/app/api/chat.py`, change `post_chat`'s call from
+- [X] T018 [US3] In `backend/app/api/chat.py`, change `post_chat`'s call from
   `run_chat(request.message, user_id=caller.user_id)` to
   `run_chat(request.message, user_id=caller.user_id, user_name=caller.user_name, role=caller.role, language=caller.language)`
   (never read from `request` — `caller` is the only source, per FR-002; `ChatRequest`'s existing
@@ -278,7 +278,7 @@ no effect; and confirm the name never appears in a log captured at INFO level or
   **Check**: `uv run python -c "from app.api.chat import router"` from `backend/` runs with no
   error.
 
-- [ ] T019 [US3] In `backend/tests/test_chat_route.py`, write
+- [X] T019 [US3] In `backend/tests/test_chat_route.py`, write
   `test_extra_identity_fields_in_body_are_rejected`: send
   `client.post("/api/v1/chat", json={"message": "hi", "user_name": "Someone Else", "role": "admin",
   "language": "ar"}, headers=AUTH_HEADER)` (three fields `ChatRequest` does not define); assert
@@ -288,7 +288,7 @@ no effect; and confirm the name never appears in a log captured at INFO level or
   **Check**: `uv run pytest tests/test_chat_route.py::test_extra_identity_fields_in_body_are_rejected -v`
   from `backend/` passes.
 
-- [ ] T020 [US3] In `backend/tests/test_chat_route.py`, write
+- [X] T020 [US3] In `backend/tests/test_chat_route.py`, write
   `test_state_built_for_request_holds_tokens_identity(monkeypatch)`: define
   `captured = {}` and a small wrapper function
   `def spy_agent_state(**kwargs): captured.update(kwargs); from app.agent.state import AgentState as RealAgentState; return RealAgentState(**kwargs)`;
@@ -301,7 +301,7 @@ no effect; and confirm the name never appears in a log captured at INFO level or
   **Check**: `uv run pytest tests/test_chat_route.py::test_state_built_for_request_holds_tokens_identity -v`
   from `backend/` passes.
 
-- [ ] T021 [US3] In `backend/tests/test_chat_route.py`, write
+- [X] T021 [US3] In `backend/tests/test_chat_route.py`, write
   `test_name_never_appears_in_logs_at_info_or_above(caplog)`: define a marker unique to this test,
   e.g. `NAME_MARKER = "distinctive-name-marker-9c1f-feature-4a"` (not reusing `DISTINCTIVE_TEXT`
   from feature 1d3's own tests, per this file's existing convention of never sharing one marker
@@ -327,28 +327,28 @@ tests/test_chat_route.py -v` passes as one combined run.
 
 **Purpose**: Confirm the whole feature together, and close out the slice's own documentation.
 
-- [ ] T022 Run the project's full offline test suite: `uv run pytest` from `backend/`. Confirm the
+- [X] T022 Run the project's full offline test suite: `uv run pytest` from `backend/`. Confirm the
   total equals 103 (the count at the end of feature 2c) plus exactly 13 new tests (T005, T006 in
   Phase 3; T007–T014 in Phase 4; T019–T021 in Phase 5) — 116 in total, with every pre-existing
   test (including `test_layer_rules.py`, untouched by this feature) still passing.
   **Check**: `uv run pytest` from `backend/` reports 116 passed, 0 failed.
 
-- [ ] T023 Walk through `specs/016-feature-read-name/quickstart.md` by hand, every step, and report
+- [X] T023 Walk through `specs/016-feature-read-name/quickstart.md` by hand, every step, and report
   what was seen for each (quote the actual output, not just "it worked").
   **Check**: every quickstart step behaves exactly as quickstart.md describes, including the two
   `curl.exe` checks against the real running app.
 
-- [ ] T024 [P] Update `docs/nodes/02-gateway.md`: extend GW-1 from "The user id is the `sub` field
+- [X] T024 [P] Update `docs/nodes/02-gateway.md`: extend GW-1 from "The user id is the `sub` field
   and the role is the `role` field" to also name `name` (required) and `language` (optional,
   `en`/`ar`, defaults to `en`); update the Example line to also show `name = "Sara Khan"` and
   `language = "ar"` giving `user_name = "Sara Khan"` and `language = "ar"` (research.md Decision 6).
   **Check**: `docs/nodes/02-gateway.md`'s GW-1 line and Example both mention `name` and `language`.
 
-- [ ] T025 [P] Update `docs/roadmap.md`: change the `4a` row's **Status** column from
+- [X] T025 [P] Update `docs/roadmap.md`: change the `4a` row's **Status** column from
   `not started` to `done`.
   **Check**: the `4a` row in `docs/roadmap.md`'s table reads `done` in its last column.
 
-- [ ] T026 [P] Update `docs/status.md`: add one new bullet under "Where we are" for "Feature 4a,
+- [X] T026 [P] Update `docs/status.md`: add one new bullet under "Where we are" for "Feature 4a,
   Read name, role and language, is done," describing `TokenResult`'s two new fields
   (`user_name`, `language`), `read_token()`'s new required `name` claim and validated optional
   `language` claim (default `en`, only `en`/`ar` accepted), `AgentState`'s three new fields
