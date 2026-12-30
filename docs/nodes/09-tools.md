@@ -24,7 +24,7 @@ Actually call the tool, then check what came back before the model sees it.
 ## Example result
 ```json
 {"columns": ["REGION_NAME", "DeclineRatePct"],
- "rows": [["Eastern", 9.1], ["Central", 7.4], ["Western", 6.2]],
+ "rows": [["Riyadh", 9.1], ["Macca", 7.4], ["Eastern", 6.2]],
  "rows_cut": false}
 ```
 

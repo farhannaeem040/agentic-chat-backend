@@ -34,7 +34,7 @@ Choose a chart if it helps: type, title and column names only.
 
 Question: Which regions had the highest decline rate in July 2026? Show me a chart.
 Period: July 2026
-Results (REGION_NAME, DeclineRatePct): Eastern 9.1, Central 7.4, Western 6.2
+Results (REGION_NAME, DeclineRatePct): Riyadh 9.1, Macca 7.4, Eastern 6.2
 ```
 
 ## Tests

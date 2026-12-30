@@ -38,9 +38,9 @@ The rate is all declines divided by all attempts. It is never the average of eac
 
 | REGION_NAME | DeclineRatePct |
 | --- | --- |
-| Eastern | 9.1 |
-| Central | 7.4 |
-| Western | 6.2 |
+| Riyadh | 9.1 |
+| Macca | 7.4 |
+| Eastern | 6.2 |
 
 3. In s2 the model writes the text and names a chart type and its columns. It does not copy the numbers into the chart. Our code fills the chart from the rows.
 4. The output check makes sure every figure in the text is in the rows.
@@ -49,9 +49,9 @@ The rate is all declines divided by all attempts. It is never the average of eac
 
 ```json
 {
-  "reply": "Eastern had the highest decline rate in July 2026, at 9.1%, followed by Central at 7.4%.",
+  "reply": "Riyadh had the highest decline rate in July 2026, at 9.1%, followed by Macca at 7.4%.",
   "chart": {"type": "bar", "title": "Decline rate by region, July 2026", "x": "REGION_NAME", "y": ["DeclineRatePct"], "unit": "%"},
-  "table": {"columns": ["REGION_NAME", "DeclineRatePct"], "rows": [["Eastern", 9.1], ["Central", 7.4], ["Western", 6.2]]}
+  "table": {"columns": ["REGION_NAME", "DeclineRatePct"], "rows": [["Riyadh", 9.1], ["Macca", 7.4], ["Eastern", 6.2]]}
 }
 ```
 
