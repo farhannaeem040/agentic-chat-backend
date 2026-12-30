@@ -1,8 +1,9 @@
 # CLAUDE.md
 
-Agentic Chat Backend: a backend only chat server. Every request is planned, then run step by step with
-permission checks, human approval for writes, failure handling and a final output check.
-Python, FastAPI, LangGraph, SQLAlchemy with Alembic, PostgreSQL, Docker Compose. Packages are managed with uv. Owner: Farhan Naeem.
+Agentic Chat Backend: a backend only chat server that answers questions about ATMs from the CXI databases,
+with text, charts and tables. Every request is planned, then run step by step with permission checks,
+failure handling and a final output check. The model writes the SQL and code checks it (decision 0008).
+Python, FastAPI, LangGraph, SQLAlchemy with Alembic, PostgreSQL for our own data, SQL Server as a read only source, Docker Compose. Packages are managed with uv. Owner: Farhan Naeem.
 There is no front end in this project.
 
 ## Read in this order at the start of a session
@@ -30,7 +31,7 @@ If a file in this list does not exist yet, skip it. Do not create it unless the 
 * As simple as possible. Do not add a layer, pattern, abstraction or dependency unless the current task needs it.
 * Readable by a C# developer. Use dataclasses or Pydantic models, early returns, small functions, clear names and full type hints.
 * No clever one liners, metaprogramming or deep nesting.
-* Put a comment on each line that does something, with an example value, for example `# user_id = "cus_8812"`.
+* Put a comment on each line that does something, with an example value, for example `# user_id = "usr_1001"`.
 * Every API route starts with a header comment: the full workflow, what it returns, a sample input and a sample output.
 * Graph node files stay thin: read the state, call a function from `policy/`, `safety/`, `tools/` or `llm/`, write the state back. The real logic lives outside the graph so it can be tested without LangGraph.
 
@@ -40,6 +41,8 @@ Layers: `api` calls `services` and `gateway`, `services` calls `agent`, which us
 
 ## Non negotiables
 * The model proposes, code decides. Permissions, limits and approvals are plain code, never a prompt.
+* The model writes SQL, but every query is checked by code and runs with a read only login. The rules are in `docs/nodes/17-query-data.md`.
+* Numbers in a chart or table come from the query result, never from the model.
 * The user id comes from the verified login token only, never from the model or the request body.
 * A step the user has no right to do is denied. It stops, is logged, and never triggers a replan.
 * A write needs human approval, a recheck after approval, and runs once, protected by an idempotency key.
@@ -47,6 +50,7 @@ Layers: `api` calls `services` and `gateway`, `services` calls `agent`, which us
 * All state (conversation, plan, steps, approvals) lives in our own tables. No LangGraph checkpointer. The graph is rebuilt from the tables on every turn.
 * The model provider comes from configuration (`LLM_PROVIDER`). Tests use the `fake` provider, run offline and cost nothing.
 * At INFO level and above, logs never contain message text, prompts or tool arguments.
+* The files in `docs/cxi/` are internal source documents. Do not edit them.
 * No secrets in code or git. `.env`, `.env.*` and `.mcp.json` stay git ignored. Never echo their contents.
 
 ## Environment notes
@@ -59,4 +63,4 @@ Layers: `api` calls `services` and `gateway`, `services` calls `agent`, which us
 * Confirm with the user before introducing a different language or datastore.
 
 ## The example used everywhere
-A customer writes: "I was charged twice for invoice INV-1043, please refund the extra payment." Customer `cus_8812`, tools `get_payment_attempts` and `propose_refund`. Every test and prompt example uses this case.
+A user asks: "Which regions had the highest decline rate in July 2026? Show me a chart." User `usr_1001`, role `admin`, tool `query_data`. The full case is in `docs/examples/decline_rate_by_region.md`. Every test and prompt example uses this case. Code and tests written before feature 4b2 still use the old refund case.

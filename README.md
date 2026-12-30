@@ -1,6 +1,6 @@
 # agentic-chat-backend
 
-A backend only chat server. Every request is planned, then run step by step with permission checks, human approval for writes, failure handling and a final output check. Python, FastAPI and LangGraph, with packages managed by uv.
+A backend only chat server that will answer questions about ATMs from the CXI databases, with text, charts and tables. Every request is planned, then run step by step with permission checks, failure handling and a final output check. Python, FastAPI and LangGraph, with packages managed by uv.
 
 The design is in `docs/overview.md`. The order of work is in `docs/roadmap.md`. The current state is in `docs/status.md`.
 
@@ -170,7 +170,7 @@ this in a second terminal, from the `backend` folder:
 
 ```powershell
 $token = uv run python scripts/make_token.py
-$body = '{"message": "I was charged twice for invoice INV-1043, please refund the extra payment."}'
+$body = '{"message": "Which regions had the highest decline rate in July 2026? Show me a chart."}'
 Invoke-RestMethod http://127.0.0.1:8000/api/v1/chat -Method Post -ContentType application/json -Headers @{Authorization = "Bearer $token"} -Body $body
 ```
 

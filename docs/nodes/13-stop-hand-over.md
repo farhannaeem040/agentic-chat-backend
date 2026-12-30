@@ -15,7 +15,7 @@ The safe ending when 3 replans failed or the budget ran out. The user hears what
 `GET /api/v1/runs/{id}/trace` (staff role only)
 
 ## Example message
-"I checked INV-1043 but could not confirm a duplicate charge. A billing agent will contact you today."
+"I could not get the decline rates by region for July 2026. No answer was produced. The support team can see the details of this request."
 
 ## Tests
-Three failed replans end here, the budget ending ends here, the trace holds all steps, and a customer cannot read a trace.
+Three failed replans end here, the budget ending ends here, the trace holds all steps, and a user who is not staff cannot read a trace.

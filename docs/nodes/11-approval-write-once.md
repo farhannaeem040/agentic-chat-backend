@@ -1,4 +1,6 @@
-# Feature 12: Approval and write once
+# Feature 12: Approval and write once (DEFERRED)
+
+**Status:** Deferred on 2026-12-30. Every tool now only reads, so there is nothing to approve (decision 0008). The refund examples below are from the earlier design. Rewrite them when the first write tool is planned.
 
 **Nodes:** Human approval (orange), Recheck then write once (orange)
 

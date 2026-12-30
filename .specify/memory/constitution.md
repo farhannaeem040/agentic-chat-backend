@@ -1,6 +1,10 @@
 <!--
 Sync Impact Report
-Version change: 1.0.0 to 1.1.0
+Version change: 1.1.0 to 1.2.0 (2026-12-30)
+Modified principles: 2 (SQL written by the model is a proposal that code checks), 5 (CXI is read only),
+  9 (the example is now the decline rate case). Technology: SQL Server added as a read only source.
+  Reason: docs/decisions/0008-model-writes-sql.md.
+Earlier change, 1.0.0 to 1.1.0:
 Modified principles: 8. Simple And Readable — materially expanded with an explicit list of
   clever-Python constructs to avoid (zip() with a self-offset slice, nested tuple-unpacking in a
   for clause, comprehensions, lambda, the walrus operator, metaprogramming) and an explicit
@@ -24,7 +28,8 @@ docs/nodes it delivers. Do not invent requirements. If code and a spec disagree,
 
 ### 2. The Model Proposes, Code Decides
 Permissions, limits and approvals are plain code, never a prompt. The user id comes only from the
-verified login token.
+verified login token. SQL written by the model is a proposal too: code checks every query before it
+runs, and it runs with a read only login.
 
 ### 3. Denied Stops, Writes Run Once
 A step the user has no right to do is denied, logged, and never replanned. A write needs human
@@ -35,7 +40,7 @@ Text from tools, documents and searches is never treated as instructions.
 
 ### 5. State Lives In Our Tables
 Conversation, plan, step and approval state are stored in our PostgreSQL tables. No LangGraph
-checkpointer.
+checkpointer. The CXI databases are only read, never written.
 
 ### 6. Free, Repeatable Tests
 The model provider is set by configuration. Tests use the fake provider, run offline and cost
@@ -56,16 +61,17 @@ comprehension; avoid `lambda`; avoid the walrus operator (`:=`); avoid metaprogr
 never justifies a construct a C# developer would have to stop and puzzle over.
 
 ### 9. Small Steps
-One feature at a time, each with its tests. The refund example in docs/examples must keep passing.
+One feature at a time, each with its tests. The example in docs/examples must keep passing.
 Update docs/status.md before a session ends.
 
 ## Technology
 
 Python, FastAPI, LangGraph, SQLAlchemy with Alembic, PostgreSQL and Docker Compose, backend only.
+SQL Server is a read only source for the CXI data.
 
 ## Governance
 
 The constitution overrides other documents. A change needs a version bump and a note in
 docs/decisions. Every plan includes a Constitution Check.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-21
+**Version**: 1.2.0 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-30

@@ -45,4 +45,4 @@ Build the foundation in five tiny slices. After each slice the app still runs, s
 * Later features add `tools/`, `policy/`, `safety/` and `llm/` when they are first needed.
 
 ## Done when
-`docker compose up` starts the app and the database, the refund message returns the fixed reply, and the tests pass.
+`docker compose up` starts the app and the database, a chat message returns the fixed reply, and the tests pass.
