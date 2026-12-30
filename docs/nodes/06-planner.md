@@ -1,4 +1,4 @@
-# Feature 6: Planner and Check plan
+# Feature 7: Planner and Check plan
 
 **Nodes:** Planner (blue), Check plan (orange)
 

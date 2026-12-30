@@ -1,4 +1,4 @@
-# Feature 12: Failures and replan
+# Feature 13: Failures and replan
 
 **Nodes:** Sort the failure (blue), Replan (blue)
 
@@ -7,7 +7,7 @@ Decide the right reaction to a failed step, in code. Replan only when the approa
 
 ## The failure table
 * Timeout: retry the same step.
-* Denied: stop (feature 8). Never replan.
+* Denied: stop (feature 9). Never replan.
 * Missing detail: ask the user.
 * Wrong approach: replan.
 

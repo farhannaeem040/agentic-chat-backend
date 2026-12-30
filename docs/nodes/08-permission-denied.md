@@ -1,4 +1,4 @@
-# Feature 8: Permission and Denied
+# Feature 9: Permission and Denied
 
 **Nodes:** Check permission (orange), Denied (blue), Say no and log it
 

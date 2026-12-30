@@ -1,5 +1,5 @@
 # Workflow: an empty pass-through node for now — returns no update, so AgentState moves through
-# untouched. Feature 6 ("Planner", docs/roadmap.md row 6) replaces this with real behavior: writing
+# untouched. Feature 7 ("Planner", docs/roadmap.md row 7) replaces this with real behavior: writing
 # a plan for every request.
 # Returns: {} — always, regardless of what state holds.
 # Sample input: AgentState(message="hello") (ignored entirely for now).

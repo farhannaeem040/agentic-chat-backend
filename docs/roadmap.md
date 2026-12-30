@@ -4,7 +4,7 @@ One row is one Spec Kit feature. Rows 1a to 1e (with their sub rows) are tiny on
 
 A feature is done when its check passes, not when code exists.
 
-Spec Kit numbers its folders in the order they are created (`specs/001-...`, `specs/002-...`). Those numbers will not match the first column after 1e. Use the feature name to find the right row.
+Spec Kit numbers its folders in the order they are created (`specs/001-...`, `specs/002-...`). Those numbers will not match the first column after 1e. Use the feature name to find the right row. The numbers in the `nodes/` file names do not match either: from the context builder on, a file name is one lower than its feature (`04-context-builder.md` is feature 5). Use the Node file column.
 
 Status values: not started, in progress, done.
 
@@ -43,7 +43,7 @@ Status values: not started, in progress, done.
 | 14 | Stop and hand over | Stop and hand over | `nodes/13-stop-hand-over.md` | After 3 failed replans the user gets a clear summary and a human gets the full trace. | not started |
 | 15 | Output and reply | Check output, Reply to user | `nodes/14-output-reply.md` | "Your refund is complete" while the refund is pending is blocked. Money answers are sent whole. Normal chat streams in chunks. | not started |
 | 16 | Tracing, audit and cost | Tracing, audit log, cost tracking, golden set | `nodes/15-tracing-audit-cost.md` | One trace per request. Every denial and approval is in the audit log. Cost per request is stored. A thumbs down saves the case to the golden set. | not started |
-| 17 | Search and memory | Search index, Ingestion, History, memory, files | `nodes/16-search-memory.md` | Later. Planned once features 1 to 15 are done. | not started |
+| 17 | Search and memory | Search index, Ingestion, History, memory, files | `nodes/16-search-memory.md` | Later. Planned once features 1 to 16 are done. | not started |
 
 ## Database tables, and when each arrives
 

@@ -238,7 +238,7 @@ def test_expired_token_gives_401() -> None:
 
 def test_wrong_signature_token_gives_401() -> None:
     exp = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=5)  # exp = 5 minutes from now
-    claims = {"sub": "cus_8812", "role": "customer", "exp": exp}  # claims = a valid-looking shape
+    claims = {"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "exp": exp}  # claims = a valid-looking shape
     token = jwt.encode(claims, "a-completely-different-secret-value", algorithm="HS256")  # signed with the wrong secret
     response = client.post(
         "/api/v1/chat",

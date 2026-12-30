@@ -1,7 +1,7 @@
 # Workflow: feature 2a, Read a token (docs/nodes/02-gateway.md, GW-1 and the refusal part of
 # GW-2). read_token() takes a signed JWT and, only when it is genuine and complete, returns the
-# caller's user id, name, role and language. Nothing outside this file calls it yet; feature 2b
-# wires it into the chat route.
+# caller's user id, name, role and language. app/api/auth.py calls it for
+# every chat request (feature 2b).
 # Returns: a TokenResult (user_id, role, user_name, language) on success; raises TokenRejected on
 # every bad token.
 # Sample input: a JWT signed with the project's JWT_SECRET, carrying sub="cus_8812",

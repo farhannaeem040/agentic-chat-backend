@@ -4,7 +4,7 @@
 # same fake JWT_SECRET already set there.
 # Returns: nothing; pytest reports pass/fail.
 # Sample input: get_current_caller(authorization="Bearer <a signed JWT>")
-# Sample output: TokenResult(user_id="cus_8812", role="customer"), or a raised HTTPException(401)
+# Sample output: TokenResult(user_id="cus_8812", role="customer", user_name="Sara Khan", language="en"), or a raised HTTPException(401)
 import datetime  # datetime = builds the wrong-secret token's own exp claim below
 import jwt  # jwt = PyJWT; builds the one wrong-secret token this file signs by hand
 import pytest  # pytest = provides pytest.raises() for every rejection test below
@@ -52,7 +52,7 @@ def test_expired_token_is_rejected() -> None:
 
 def test_wrong_signature_token_is_rejected() -> None:
     exp = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=5)  # exp = 5 minutes from now
-    claims = {"sub": "cus_8812", "role": "customer", "exp": exp}  # claims = a valid-looking shape
+    claims = {"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "exp": exp}  # claims = a valid-looking shape
     assert Settings().jwt_secret.get_secret_value() != "a-completely-different-secret-value"  # the two secrets differ
     token = jwt.encode(claims, "a-completely-different-secret-value", algorithm="HS256")  # signed with the wrong secret
     _assert_unauthorized(f"Bearer {token}")

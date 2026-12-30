@@ -13,15 +13,13 @@ You need Python 3.12 or newer and [uv](https://docs.astral.sh/uv/) installed.
    ```
    uv sync
    ```
-3. Set the one required setting, `APP_ENV` (one of `local`, `test` or `prod`). Either set it for
-   the current terminal:
-   ```
-   $env:APP_ENV = "local"
-   ```
-   or copy `.env.example` to `.env` and fill it in — `.env` is read automatically and is git-ignored:
+3. Copy `.env.example` to `.env`. It is read automatically and is git-ignored:
    ```
    copy .env.example .env
    ```
+   Then fill in the two empty values, `POSTGRES_PASSWORD` and `JWT_SECRET`. The comments in the file
+   explain each setting. The app does not start if `APP_ENV`, `POSTGRES_DB`, `POSTGRES_USER`,
+   `POSTGRES_PASSWORD` or `JWT_SECRET` is missing.
 4. Start the app:
    ```
    uv run uvicorn app.main:app --reload
@@ -44,9 +42,9 @@ uv run pytest
 
 You need Docker running and the packages installed (`uv sync`).
 
-1. Start PostgreSQL (from the `backend` folder):
+1. Start PostgreSQL only (from the `backend` folder):
    ```
-   docker compose up -d
+   docker compose up -d db
    ```
 2. Create the tables:
    ```
@@ -155,12 +153,15 @@ The debug setup does not use `--reload`, because reload starts a second process 
 }
 ```
 
-`APP_ENV` is read by feature 1b (config and logging). A missing or misspelled value stops the app
-at startup with an error naming `APP_ENV`; there is no `LOG_LEVEL` setting — the app always logs
-at `INFO` level.
+The other settings come from `backend/.env`. A missing or misspelled `APP_ENV` stops the app at
+startup with an error naming it. There is no `LOG_LEVEL` setting: the app logs at `DEBUG` level when
+`APP_ENV` is `local` or `test`, and at `INFO` level when it is `prod`. The `DEBUG` lines include the
+chat message text.
 
-## Coming in later features
+## The chat route
 
-These commands do not work yet. They are listed in `docs/roadmap.md` and `docs/nodes/01-project-base.md`.
-
-* Feature 1d: `POST /api/v1/chat` returns a fixed reply through the whole graph.
+`POST /api/v1/chat` takes `{"message": "..."}` and needs an `Authorization: Bearer <token>` header.
+The token carries the user id, name, role and optional language. Each user may make 20 requests a
+minute (`RATE_LIMIT_PER_MINUTE`). For now every reply is `{"reply": "Not built yet"}`, because the
+graph's nodes are still empty. To make a test token and call the route, see
+`specs/016-feature-read-name/quickstart.md`. What comes next is in `docs/roadmap.md`.

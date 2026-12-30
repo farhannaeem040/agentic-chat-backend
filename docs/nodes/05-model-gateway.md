@@ -1,4 +1,4 @@
-# Feature 5: Model gateway
+# Feature 6: Model gateway
 
 **Nodes:** Model gateway, LLM
 
@@ -15,7 +15,7 @@ One place every model call goes through. It picks the model, handles failures an
 * MDL-3: The `fake` provider returns scripted answers, so tests are free and repeatable.
 * MDL-4: A call has a 60 second timeout. A failure before the first text is retried once, then goes to the fallback model if one is set.
 * MDL-5: Caching of identical calls is available but off by default (a setting).
-* MDL-6: Every call returns its token counts. Feature 15 stores them.
+* MDL-6: Every call returns its token counts. Feature 16 stores them.
 * MDL-7: The model only proposes. Nothing in this module decides permissions.
 
 ## Example

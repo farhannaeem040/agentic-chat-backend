@@ -1,11 +1,12 @@
 # Workflow: proves feature 2a's read_token() end to end, offline. Every token here is built and
 # signed by this file itself, using the same fake JWT_SECRET conftest.py sets before any import
-# (never a real secret). One test proves the valid case (US1); twelve prove every rejection case
-# from spec.md FR-005 (US2), each checking that str(error) is the exact fixed message and never
+# (never a real secret). Three tests prove the valid cases; eighteen prove the rejection cases.
+# Each bad token has exactly one fault and is otherwise complete, so no other check can reject it
+# first and hide a broken one. Each rejection test checks that str(error) is the exact fixed message and never
 # the token or the secret.
 # Returns: nothing; pytest reports pass/fail.
-# Sample input: a JWT built with jwt.encode({"sub": "cus_8812", "role": "customer", "exp": ...})
-# Sample output: TokenResult(user_id="cus_8812", role="customer"), or a raised TokenRejected
+# Sample input: a JWT built with jwt.encode({"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "exp": ...})
+# Sample output: TokenResult(user_id="cus_8812", role="customer", user_name="Sara Khan", language="en"), or a raised TokenRejected
 import datetime  # datetime = builds each token's "exp" claim, e.g. now + 5 minutes
 
 import jwt  # jwt = PyJWT; this test file signs its own tokens the same way read_token expects
@@ -96,7 +97,7 @@ def test_malformed_token_is_rejected() -> None:
 
 def test_wrong_secret_is_rejected() -> None:
     token = jwt.encode(
-        {"sub": "cus_8812", "role": "customer", "exp": _future_exp()},
+        {"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "exp": _future_exp()},
         "a-completely-different-secret-value",  # signed with a secret that is not SECRET
         algorithm="HS256",
     )
@@ -105,7 +106,7 @@ def test_wrong_secret_is_rejected() -> None:
 
 def test_unsigned_token_is_rejected() -> None:
     token = jwt.encode(
-        {"sub": "cus_8812", "role": "customer", "exp": _future_exp()},
+        {"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "exp": _future_exp()},
         key=None,  # key=None, algorithm="none" = the classic "alg: none" attack, no signature at all
         algorithm="none",
     )
@@ -114,7 +115,7 @@ def test_unsigned_token_is_rejected() -> None:
 
 def test_wrong_algorithm_is_rejected() -> None:
     token = jwt.encode(
-        {"sub": "cus_8812", "role": "customer", "exp": _future_exp()},
+        {"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "exp": _future_exp()},
         SECRET,  # the correct secret, but...
         algorithm="HS512",  # ...signed with HS512, not the one accepted algorithm, HS256
     )
@@ -123,7 +124,7 @@ def test_wrong_algorithm_is_rejected() -> None:
 
 def test_expired_token_is_rejected() -> None:
     token = jwt.encode(
-        {"sub": "cus_8812", "role": "customer", "exp": _past_exp()},  # exp = 5 minutes ago
+        {"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "exp": _past_exp()},  # exp = 5 minutes ago
         SECRET,
         algorithm="HS256",
     )
@@ -132,7 +133,7 @@ def test_expired_token_is_rejected() -> None:
 
 def test_token_with_no_exp_is_rejected() -> None:
     token = jwt.encode(
-        {"sub": "cus_8812", "role": "customer"},  # no "exp" claim at all
+        {"sub": "cus_8812", "name": "Sara Khan", "role": "customer"},  # no "exp" claim at all
         SECRET,
         algorithm="HS256",
     )
@@ -141,7 +142,7 @@ def test_token_with_no_exp_is_rejected() -> None:
 
 def test_token_with_no_sub_is_rejected() -> None:
     token = jwt.encode(
-        {"role": "customer", "exp": _future_exp()},  # no "sub" claim at all
+        {"name": "Sara Khan", "role": "customer", "exp": _future_exp()},  # no "sub" claim at all
         SECRET,
         algorithm="HS256",
     )
@@ -150,7 +151,7 @@ def test_token_with_no_sub_is_rejected() -> None:
 
 def test_token_with_no_role_is_rejected() -> None:
     token = jwt.encode(
-        {"sub": "cus_8812", "exp": _future_exp()},  # no "role" claim at all
+        {"name": "Sara Khan", "sub": "cus_8812", "exp": _future_exp()},  # no "role" claim at all
         SECRET,
         algorithm="HS256",
     )
@@ -159,7 +160,7 @@ def test_token_with_no_role_is_rejected() -> None:
 
 def test_token_with_numeric_sub_is_rejected() -> None:
     token = jwt.encode(
-        {"sub": 8812, "role": "customer", "exp": _future_exp()},  # sub = 8812, a number, not a string
+        {"sub": 8812, "name": "Sara Khan", "role": "customer", "exp": _future_exp()},  # sub = 8812, a number, not a string
         SECRET,
         algorithm="HS256",
     )
@@ -168,7 +169,7 @@ def test_token_with_numeric_sub_is_rejected() -> None:
 
 def test_token_with_empty_role_is_rejected() -> None:
     token = jwt.encode(
-        {"sub": "cus_8812", "role": "", "exp": _future_exp()},  # role = "", present but empty
+        {"sub": "cus_8812", "name": "Sara Khan", "role": "", "exp": _future_exp()},  # role = "", present but empty
         SECRET,
         algorithm="HS256",
     )

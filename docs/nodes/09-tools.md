@@ -1,4 +1,4 @@
-# Feature 9: Tools
+# Feature 10: Tools
 
 **Nodes:** Run tool, Check tool result (orange)
 
@@ -20,7 +20,7 @@ Actually call the tool, then check what came back before the model sees it.
 
 ## Tools in this feature
 * `get_payment_attempts(invoice_id)` (read)
-* `propose_refund(invoice_id, payment_id, amount)` (write, but only a proposal until feature 11)
+* `propose_refund(invoice_id, payment_id, amount)` (write, but only a proposal until feature 12)
 
 ## Example result
 ```json

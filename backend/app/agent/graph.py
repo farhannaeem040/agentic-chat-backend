@@ -11,16 +11,16 @@
 from langgraph.graph import END, START, StateGraph  # StateGraph/START/END = LangGraph's graph-building pieces
 
 from app.agent.nodes.check_input import check_input  # check_input = empty for now, feature 3 fills it in
-from app.agent.nodes.check_output import check_output  # check_output = empty for now, feature 14 fills it in
-from app.agent.nodes.check_permission import check_permission  # check_permission = empty for now, feature 8 fills it in
-from app.agent.nodes.check_plan import check_plan  # check_plan = empty for now, feature 6 fills it in
-from app.agent.nodes.check_tool_result import check_tool_result  # check_tool_result = empty for now, feature 9 fills it in
-from app.agent.nodes.compare_to_plan import compare_to_plan  # compare_to_plan = empty for now, feature 10 fills it in
-from app.agent.nodes.context_builder import context_builder  # context_builder = empty for now, feature 4 fills it in
-from app.agent.nodes.executor import executor  # executor = empty for now, feature 7 fills it in
-from app.agent.nodes.planner import planner  # planner = empty for now, feature 6 fills it in
+from app.agent.nodes.check_output import check_output  # check_output = empty for now, feature 15 fills it in
+from app.agent.nodes.check_permission import check_permission  # check_permission = empty for now, feature 9 fills it in
+from app.agent.nodes.check_plan import check_plan  # check_plan = empty for now, feature 7 fills it in
+from app.agent.nodes.check_tool_result import check_tool_result  # check_tool_result = empty for now, feature 10 fills it in
+from app.agent.nodes.compare_to_plan import compare_to_plan  # compare_to_plan = empty for now, feature 11 fills it in
+from app.agent.nodes.context_builder import context_builder  # context_builder = empty for now, feature 5 fills it in
+from app.agent.nodes.executor import executor  # executor = empty for now, feature 8 fills it in
+from app.agent.nodes.planner import planner  # planner = empty for now, feature 7 fills it in
 from app.agent.nodes.reply_to_user import reply_to_user  # reply_to_user = sets the fixed placeholder answer (feature 1d1)
-from app.agent.nodes.run_tool import run_tool  # run_tool = empty for now, feature 9 fills it in
+from app.agent.nodes.run_tool import run_tool  # run_tool = empty for now, feature 10 fills it in
 from app.agent.state import AgentState  # AgentState = the schema this graph's state follows
 
 # NODES = the whole main path, in order, from the first check to the final reply — one place to see

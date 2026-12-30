@@ -1,9 +1,9 @@
-# Feature 16: Search and memory (later)
+# Feature 17: Search and memory (later)
 
 **Nodes:** Search index, Ingestion, History, memory and files
 
 ## Status
-An outline only. Detail it after features 1 to 15 are done.
+An outline only. Detail it after features 1 to 16 are done.
 
 ## Intended behaviour
 * Ingestion: parse a file, split it into chunks, create embeddings, store each chunk with an access list.

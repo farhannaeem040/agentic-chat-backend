@@ -1,4 +1,4 @@
-# Feature 15: Tracing, audit log and cost tracking
+# Feature 16: Tracing, audit log and cost tracking
 
 **Nodes:** the cross cutting bar at the bottom of the picture
 

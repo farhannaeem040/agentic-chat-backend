@@ -1,4 +1,4 @@
-# Feature 14: Output and reply
+# Feature 15: Output and reply
 
 **Nodes:** Check output (orange), Reply to user
 

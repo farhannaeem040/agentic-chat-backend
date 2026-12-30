@@ -1,1 +1,1 @@
-# gateway: the front door — reads a signed token into a user id and role. Nothing else may import this yet (feature 2b wires it in).
+# gateway: the front door — reads a signed token into a user id, name, role and language, and limits requests per user. Only api may import this.

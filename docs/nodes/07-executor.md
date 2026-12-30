@@ -1,4 +1,4 @@
-# Feature 7: Executor
+# Feature 8: Executor
 
 **Node:** Executor (blue)
 
@@ -15,7 +15,7 @@ Runs the plan one step at a time and moves the loop forward. It does not decide 
 * EXE-3: For a `none` step, the model writes the text for that step only.
 * EXE-4: A step status is saved after every change: `pending`, `running`, `done`, `failed`, `denied`, `waiting_approval`.
 * EXE-5: A run stops after a maximum number of steps (a setting), as a guard against loops.
-* EXE-6: Until feature 9, the tool step calls a fake tool.
+* EXE-6: Until feature 10, the tool step calls a fake tool.
 
 ## Prompt example
 ```text
