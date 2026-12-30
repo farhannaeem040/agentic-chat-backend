@@ -4,14 +4,14 @@
 # every chat request (feature 2b).
 # Returns: a TokenResult (user_id, role, user_name, language) on success; raises TokenRejected on
 # every bad token.
-# Sample input: a JWT signed with the project's JWT_SECRET, carrying sub="cus_8812",
+# Sample input: a JWT signed with RS256 by the login service's private key, carrying sub="cus_8812",
 # name="Sara Khan", role="customer", language="ar"
 # Sample output: TokenResult(user_id="cus_8812", role="customer", user_name="Sara Khan", language="ar")
 from dataclasses import dataclass  # dataclass = the plain, typed shape TokenResult uses
 
 import jwt  # jwt = PyJWT; decodes and verifies the signed token (research.md Decision 1)
 
-from app.core.config import Settings  # Settings = where JWT_SECRET lives, e.g. Settings().jwt_secret
+from app.gateway.keys import current_keys  # current_keys = the keys prepared at startup (feature 4b)
 
 
 class TokenRejected(Exception):  # TokenRejected = the one error every bad token raises (FR-006)
@@ -33,16 +33,16 @@ def read_token(token: str) -> TokenResult:
     if not token:  # catches both token is None and token == "" (FR-005)
         raise TokenRejected("token rejected") from None  # from None: hides the empty/None input
 
-    # Stage 2: decode and verify the token in one call. algorithms=["HS256"] rejects any other
-    # signing method, including an unsigned "alg: none" token (FR-003). options={"require": [...]}
+    # Stage 2: decode and verify the token in one call. algorithms=["RS256"] rejects any other
+    # signing method, including HS256 and an unsigned "alg: none" token. options={"require": [...]}
     # rejects a token missing exp, sub, role or name entirely. jwt.InvalidTokenError is the one base
     # class PyJWT uses for every failure here: expired, wrong signature, wrong/absent algorithm,
     # and a missing required claim (research.md Decision 5) — so one except clause covers FR-005.
     try:
         payload = jwt.decode(
             token,  # token = the same string checked in stage 1
-            Settings().jwt_secret.get_secret_value(),  # secret = the project's configured JWT_SECRET, e.g. a 48-character string
-            algorithms=["HS256"],  # algorithms = only HS256 is ever accepted
+            current_keys().public_key,  # public_key = checks the signature; it cannot make a token
+            algorithms=["RS256"],  # algorithms = only RS256 is ever accepted
             options={"require": ["exp", "sub", "role", "name"]},  # require = exp, sub, role and name must all be present
         )  # payload = e.g. {"sub": "cus_8812", "role": "customer", "name": "Sara Khan", "exp": 1798019524}
     except jwt.InvalidTokenError:

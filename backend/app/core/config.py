@@ -14,6 +14,7 @@ class Settings(BaseSettings):  # Settings = the one object holding all of the ap
     model_config = SettingsConfigDict(
         env_file=".env",  # env_file = ".env", read if present, e.g. backend/.env
         extra="ignore",  # extra = "ignore", so e.g. POSTGRES_DB=agentic_chat in .env never raises
+        hide_input_in_errors=True,  # hide_input_in_errors = True, so a startup error names the setting but shows no values
     )
 
     app_env: Literal["local", "test", "prod"] = Field(
@@ -47,9 +48,10 @@ class Settings(BaseSettings):  # Settings = the one object holding all of the ap
         validation_alias="POSTGRES_PORT",  # validation_alias = "POSTGRES_PORT", the env var name for this setting
     )  # postgres_port = e.g. 5432 or 59999 in tests; optional, so a missing POSTGRES_PORT never stops the app
 
-    jwt_secret: SecretStr = Field(
-        validation_alias="JWT_SECRET"  # validation_alias = "JWT_SECRET", named if missing
-    )  # jwt_secret = e.g. SecretStr("a-48-character-random-string"); required, so building Settings() without it raises an error naming JWT_SECRET
+    jwt_public_key: str = Field(
+        default="",  # default = "", because only prod needs it (app/gateway/keys.py checks it there)
+        validation_alias="JWT_PUBLIC_KEY",  # validation_alias = "JWT_PUBLIC_KEY", the env var name for this setting
+    )  # jwt_public_key = e.g. "-----BEGIN PUBLIC KEY-----\nMIIB...\n-----END PUBLIC KEY-----"
 
     rate_limit_per_minute: int = Field(
         default=20,  # default = 20, used when RATE_LIMIT_PER_MINUTE is not set

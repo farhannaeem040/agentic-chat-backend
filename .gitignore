@@ -21,6 +21,9 @@ Thumbs.db
 # Docker data
 pgdata/
 
+# Throwaway login key for local runs (feature 4b)
+.local/
+
 # Daily log files (feature 1b3)
 logs/
 backend/logs/

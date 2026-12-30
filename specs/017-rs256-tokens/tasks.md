@@ -28,10 +28,10 @@ from `backend/.env`. No test may write the real key file, `backend/.local/jwt_pr
 
 ## Phase 1: Setup
 
-- [ ] T001 Run `uv add "pyjwt[crypto]"`, which updates `backend/pyproject.toml` and `backend/uv.lock`.
+- [X] T001 Run `uv add "pyjwt[crypto]"`, which updates `backend/pyproject.toml` and `backend/uv.lock`.
   **Check**: `uv run python -c "import cryptography"` works, `pyproject.toml` has one `pyjwt` line, and
   `uv run pytest` passes.
-- [ ] T002 [P] Ignore the key folder before any code can write to it (FR-009, SC-006): add `.local/` to
+- [X] T002 [P] Ignore the key folder before any code can write to it (FR-009, SC-006): add `.local/` to
   `.gitignore` and `.local` to `backend/.dockerignore`, each with its comment on the line above. In
   `backend/tests/test_dockerignore.py` add `test_dockerignore_excludes_local_keys`, in the style of the
   `.env` test.
@@ -41,7 +41,7 @@ from `backend/.env`. No test may write the real key file, `backend/.local/jwt_pr
 
 ## Phase 2: Foundational (blocks every story)
 
-- [ ] T003 Add the new setting (FR-014), keeping `JWT_SECRET` until T008:
+- [X] T003 Add the new setting (FR-014), keeping `JWT_SECRET` until T008:
   - `backend/app/core/config.py`: `jwt_public_key: str`, `default=""`, `validation_alias="JWT_PUBLIC_KEY"`,
     and `hide_input_in_errors=True` in `model_config` (research.md Decisions 7 and 8).
   - `backend/.env.example`: `JWT_PUBLIC_KEY=` with a comment: needed only in `prod`, not a secret, one
@@ -52,7 +52,7 @@ from `backend/.env`. No test may write the real key file, `backend/.local/jwt_pr
     marker (FR-015).
   **Check**: the new test fails without `hide_input_in_errors` and passes with it.
   `test_settings_sync.py` passes.
-- [ ] T004 Create `backend/app/gateway/keys.py` (data-model.md, research.md Decision 4):
+- [X] T004 Create `backend/app/gateway/keys.py` (data-model.md, research.md Decision 4):
   - A dataclass `TokenKeys` with `public_key: RSAPublicKey` and `private_key: RSAPrivateKey | None`.
   - `setup_keys(settings: Settings) -> None`. For `local` and `test` it makes a new 2048 bit RSA pair and
     stores it in the module variable `_keys`. For `prod` it always raises
@@ -62,7 +62,7 @@ from `backend/.env`. No test may write the real key file, `backend/.local/jwt_pr
     never called.
   Import only from `app.core` and packages.
   **Check**: `uv run pytest tests/test_layer_rules.py` passes.
-- [ ] T005 In `backend/app/main.py`, call `setup_keys(settings)` right after `setup_logging(...)`. In
+- [X] T005 In `backend/app/main.py`, call `setup_keys(settings)` right after `setup_logging(...)`. In
   `backend/tests/conftest.py`, add `import app.main` after the environment variables are set, so the
   `test` pair exists before any test file builds a token.
   **Check**: `uv run pytest` passes. Tokens are still HS256 at this point.
@@ -77,7 +77,7 @@ from `backend/.env`. No test may write the real key file, `backend/.local/jwt_pr
 
 **Independent Test**: `uv run pytest tests/test_gateway_token.py tests/test_api_auth.py tests/test_chat_route.py`
 
-- [ ] T006 [US1] Switch signing in one change (FR-001, SC-001), because the suite cannot pass halfway:
+- [X] T006 [US1] Switch signing in one change (FR-001, SC-001), because the suite cannot pass halfway:
   - `backend/app/gateway/token.py`: in `jwt.decode`, use `current_keys().public_key` and
     `algorithms=["RS256"]`. Remove the `Settings` import. Change nothing else in the checks (FR-003).
   - `backend/tests/conftest.py`: `build_valid_token()` signs with `current_keys().private_key` and
@@ -91,14 +91,14 @@ from `backend/.env`. No test may write the real key file, `backend/.local/jwt_pr
       place of the old secret.
   **Check**: `uv run pytest` passes with no test removed. The rate limit and check order tests in
   `test_chat_route.py` keep their assertions (FR-005).
-- [ ] T007 [US1] Add the new refusals (FR-002, FR-004, SC-002):
+- [X] T007 [US1] Add the new refusals (FR-002, FR-004, SC-002):
   - `backend/tests/test_gateway_token.py`: `test_hs256_token_is_rejected` (complete claims, a shared
     secret) and `test_public_key_used_as_shared_secret_is_rejected` (the signature built by hand with
     `hmac`, because PyJWT refuses to make this token; research.md Decision 2).
   - `backend/tests/test_chat_route.py`: `test_hs256_token_gives_401`, using `_assert_401`.
   **Check**: all three pass. In a scratch copy with `algorithms=["RS256", "HS256"]`, both gateway tests
   must fail, because PyJWT then raises an error that is not a `TokenRejected`.
-- [ ] T008 [US1] Remove `JWT_SECRET` (FR-013, SC-005):
+- [X] T008 [US1] Remove `JWT_SECRET` (FR-013, SC-005):
   - `backend/app/core/config.py` (the field; keep `SecretStr`, which `POSTGRES_PASSWORD` uses),
     `backend/.env.example` and `backend/tests/conftest.py`.
   - `backend/.env`: delete only the `JWT_SECRET=` line, with a script that prints no values. Confirm every
@@ -118,10 +118,10 @@ from `backend/.env`. No test may write the real key file, `backend/.local/jwt_pr
 
 **Independent Test**: `uv run pytest tests/test_gateway_keys.py`
 
-- [ ] T009 [US2] Create `backend/tests/test_gateway_keys.py`. Keep the shared pair safe with
+- [X] T009 [US2] Create `backend/tests/test_gateway_keys.py`. Keep the shared pair safe with
   `monkeypatch.setattr(keys, "_keys", keys.current_keys())` in each test that calls `setup_keys()`.
-  - `prod` with an empty value, other text, a private key, an elliptic curve public key, and a 1024 bit
-    RSA public key: each raises the exact fixed message, and the value is not in it (FR-006, FR-015).
+  - `prod` with an empty value, other text, a private key, an elliptic curve public key, an
+    Ed25519 public key, and a 1024 bit RSA public key: each raises the exact fixed message, and the value is not in it (FR-006, FR-015).
   - `prod` with a good key, once with real line breaks and once with written `\n`: a token signed with the
     matching private key is accepted, and `current_keys().private_key` is `None` (FR-007).
   - `test` with `JWT_PUBLIC_KEY` set to another key: the setting is ignored (FR-008).
@@ -131,7 +131,7 @@ from `backend/.env`. No test may write the real key file, `backend/.local/jwt_pr
   - The same real start with a good key exits without an error, and leaves the real key file as it was
     (FR-007).
   **Check**: the good key tests, including the real start, fail before T010.
-- [ ] T010 [US2] In `backend/app/gateway/keys.py`, load the `prod` key: turn a written `\n` into a line
+- [X] T010 [US2] In `backend/app/gateway/keys.py`, load the `prod` key: turn a written `\n` into a line
   break, call `load_pem_public_key`, then require an RSA key of at least 2048 bits. Every failure raises
   the fixed message from T004, using `from None` (research.md Decision 3).
   **Check**: `uv run pytest` passes.
@@ -146,7 +146,7 @@ from `backend/.env`. No test may write the real key file, `backend/.local/jwt_pr
 
 **Independent Test**: `uv run pytest tests/test_make_token.py tests/test_gateway_keys.py`
 
-- [ ] T011 [US3] Save the key in `local` (FR-009, FR-010):
+- [X] T011 [US3] Save the key in `local` (FR-009, FR-010):
   - `backend/app/core/logging.py`: `log_key_file_not_saved(error_class: str)`, a warning with the class
     name only, in the style of `log_database_not_ready`.
   - `backend/app/gateway/keys.py`: a constant `KEY_FILE`, worked out from the file's own location, for
@@ -157,12 +157,12 @@ from `backend/.env`. No test may write the real key file, `backend/.local/jwt_pr
     matches the current pair; a second start replaces it; `test` and `prod` write nothing; a path that
     cannot be written still leaves working keys, and logs one warning with no key text.
   **Check**: the tests pass, and running them does not create or change the real key file.
-- [ ] T012 [US3] Create `backend/scripts/make_token.py` as in contracts/token-signing.md: the options and
+- [X] T012 [US3] Create `backend/scripts/make_token.py` as in contracts/token-signing.md: the options and
   defaults, a 60 minute expiry, only the token on the normal output, and the fixed message with exit code
   1 when the key file is missing (FR-011, FR-012, SC-004). It must not import `app`. Start it with a header
   comment: workflow, sample command, sample output.
   **Check**: `uv run python scripts/make_token.py --help` lists the four options.
-- [ ] T013 [US3] Create `backend/tests/test_make_token.py`. Import the script as a module and call its
+- [X] T013 [US3] Create `backend/tests/test_make_token.py`. Import the script as a module and call its
   main function. Replace its path constant with a temporary path using `monkeypatch`, because the script
   has no option for the path:
   - The script's own path constant, before it is replaced, equals `KEY_FILE` in `keys.py`.
@@ -178,13 +178,13 @@ from `backend/.env`. No test may write the real key file, `backend/.local/jwt_pr
 
 ## Phase 6: Polish
 
-- [ ] T014 [P] Update `README.md`: `JWT_SECRET` is no longer a required setting, `JWT_PUBLIC_KEY` is needed
+- [X] T014 [P] Update `README.md`: `JWT_SECRET` is no longer a required setting, `JWT_PUBLIC_KEY` is needed
   only in `prod`, and how to make a test token and call the chat route.
   **Check**: `git grep -n JWT_SECRET -- README.md` finds nothing.
-- [ ] T015 [P] Update `docs/nodes/02-gateway.md` (FR-017): GW-1 describes RS256 and the two sources of the
+- [X] T015 [P] Update `docs/nodes/02-gateway.md` (FR-017): GW-1 describes RS256 and the two sources of the
   public key, and the slices list has a 4b line.
   **Check**: GW-1 no longer mentions a shared secret.
-- [ ] T016 Prove the tests catch broken checks. In a scratch copy, one change at a time: allow `HS256` as
+- [X] T016 Prove the tests catch broken checks. In a scratch copy, one change at a time: allow `HS256` as
   well, allow `RS512` as well, skip the signature check, skip the RSA type check, skip the 2048 bit check, write the key file in
   `test` too, and put the key text in the warning.
   **Check**: each change makes at least one test fail. The project's own files are untouched.
@@ -192,7 +192,9 @@ from `backend/.env`. No test may write the real key file, `backend/.local/jwt_pr
   `specs/017-rs256-tokens/quickstart.md` and record what was seen. Step 6 needs Docker; if Docker is not
   running, say so and do not count it as done.
   **Check**: `uv run pytest` passes and each step matches its expected result.
-- [ ] T018 Update `docs/roadmap.md` (row 4b to done) and rewrite `docs/status.md`, keeping it under one
+  **Seen on 2026-12-30**: steps 1 to 5 and 7 match. Step 6 is not done, because Docker was not running.
+  This task stays open until it is.
+- [X] T018 Update `docs/roadmap.md` (row 4b to done) and rewrite `docs/status.md`, keeping it under one
   page: what 4b changed, the new test count, any quickstart step not done, and 4c as the next step with
   its open question.
   **Check**: both files agree, and `status.md` still lists the other open questions.

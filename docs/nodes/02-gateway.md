@@ -10,7 +10,7 @@ The front door. It finds out who the user is and stops abuse. This project does 
 * Out: the user id, name, role and language, placed in the request state. Or an error.
 
 ## Rules
-* GW-1: The token is a signed JWT. The secret comes from the environment. The user id is the `sub` field and the role is the `role` field. The name is the `name` field (required). The language is the `language` field (optional, `en` or `ar`; defaults to `en` when absent).
+* GW-1: The token is a JWT signed with RS256. The login service signs it with its private key, and the Gateway checks it with the public key, so this project can never make a real token. In `prod` the public key comes from `JWT_PUBLIC_KEY`, and the app refuses to start without a usable one. In `local` and `test` the app makes a new key pair at startup. The user id is the `sub` field and the role is the `role` field. The name is the `name` field (required). The language is the `language` field (optional, `en` or `ar`; defaults to `en` when absent).
 * GW-2: A missing, expired or wrongly signed token gets `401` and a plain message.
 * GW-3: Each user may make 20 requests a minute (a setting). The next one gets `429` with a retry time.
 * GW-4: A daily token budget per user is also checked here. It is switched on in feature 16, when usage is recorded.
@@ -27,4 +27,5 @@ Valid token, expired token, wrong signature, no token, no name, an unsupported l
 * 2b: Protect the chat route. GW-2 as a 401 response, GW-5. The placeholder `anonymous` user in the chat service is replaced here.
 * 2c: Rate limit. GW-3.
 * 4a: Read name, role and language from the token. GW-1 extended with `name` (required) and `language` (optional, defaults to `en`).
+* 4b: Sign tokens with RS256. GW-1 changed from a shared secret to a key pair. In `local`, `backend/scripts/make_token.py` makes a test token.
 * GW-4 stays in feature 16.

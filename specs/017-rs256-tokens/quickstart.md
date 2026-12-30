@@ -16,12 +16,12 @@ Run everything from `backend/`. No database or Docker is needed, except for step
    Expected: `Not built yet`.
 4. **Refusals**: make a token with `--language fr` and send it: 401. Restart the app and send the token
    from step 3 again: 401. A new token works.
-5. **Production**: stop the app, then run it with a missing key:
+5. **Production**: stop the app. With `JWT_PUBLIC_KEY` empty in `.env`, run:
 
    ```powershell
-   $env:APP_ENV = "prod"; $env:JWT_PUBLIC_KEY = ""
+   $env:APP_ENV = "prod"
    uv run uvicorn app.main:app
-   Remove-Item Env:APP_ENV, Env:JWT_PUBLIC_KEY
+   Remove-Item Env:APP_ENV
    ```
 
    Expected: it stops with the `JWT_PUBLIC_KEY` error in [the contract](./contracts/token-signing.md).

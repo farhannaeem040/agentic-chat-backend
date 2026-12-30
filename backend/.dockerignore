@@ -21,6 +21,9 @@
 # logs = host-only log files; the container writes its own under /app/logs (mounted back at runtime)
 logs
 
+# .local = the throwaway private key a local run writes (feature 4b); never baked into the image
+.local
+
 # __pycache__ = compiled bytecode caches; always regenerated, never needed in the image
 __pycache__
 

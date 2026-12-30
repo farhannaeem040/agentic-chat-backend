@@ -36,3 +36,13 @@ def test_missing_postgres_setting_names_it(
     with pytest.raises(Exception) as exc_info:  # exc_info = captures the error Settings() raises
         Settings(_env_file=env_file)  # _env_file=env_file = build Settings from that temporary file only
     assert missing_var in str(exc_info.value)  # the error text must name the specific missing setting
+
+
+def test_settings_error_shows_no_values(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("POSTGRES_DB", raising=False)  # the one setting left out, so Settings() must fail
+    monkeypatch.setenv("POSTGRES_PASSWORD", "marker-pw")  # marker-pw = short, so the error text would not cut it
+    monkeypatch.setenv("JWT_PUBLIC_KEY", "marker-key")  # marker-key = stands in for a real key
+    with pytest.raises(Exception) as exc_info:  # exc_info = captures the startup error
+        Settings(_env_file=None)  # _env_file=None = ignore any real .env file during this test
+    assert "POSTGRES_DB" in str(exc_info.value)  # the error still names the missing setting
+    assert "marker-" not in str(exc_info.value)  # no other setting's value is shown (feature 4b, FR-015)

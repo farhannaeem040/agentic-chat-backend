@@ -93,6 +93,13 @@ def log_database_not_ready(error_class: str) -> None:
     # request_id is threaded through here since database_is_up() is called outside any one request
 
 
+
+def log_key_file_not_saved(error_class: str) -> None:
+    # error_class = e.g. "PermissionError" — a class name only, never the key or the error's own text
+    logger.warning("local key file not saved: %s", error_class, extra={"request_id": ""})
+    # one fixed-shape log line, e.g. "local key file not saved: PermissionError"; the app still runs
+
+
 # log_message_for_debug is the only function in this project with a free-text parameter (every other
 # log line above takes facts only: a method, a path, a status code, a class name). It exists so a
 # developer running the project locally can see what a caller actually said, feature 1d3's one

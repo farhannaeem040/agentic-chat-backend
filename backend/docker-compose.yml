@@ -4,7 +4,7 @@
 # Returns: two running containers: "app" at localhost:8000, and "db" at localhost:POSTGRES_PORT (default 5432), with its data in a volume
 # that survives `docker compose down`.
 # Sample input: backend/.env containing POSTGRES_DB=agentic_chat, POSTGRES_USER=agentic_chat,
-# POSTGRES_PASSWORD=change-me, plus the app's own settings (APP_ENV, JWT_SECRET).
+# POSTGRES_PASSWORD=change-me, plus the app's own settings (APP_ENV, and JWT_PUBLIC_KEY when it is prod).
 # Sample output: `docker compose ps` shows "db" as "healthy" and "app" as running.
 services:  # services = the containers this file can start
   db:  # db = the PostgreSQL service; the app service is below

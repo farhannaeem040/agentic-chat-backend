@@ -1,19 +1,20 @@
 # Workflow: proves feature 2b's get_current_caller() dependency on its own, offline, with no HTTP
 # request involved — it is called directly, the same way FastAPI's Depends() would call it. Every
 # token here is built with the shared build_valid_token() helper from conftest.py, signed with the
-# same fake JWT_SECRET already set there.
+# throwaway private key the app made at startup.
 # Returns: nothing; pytest reports pass/fail.
 # Sample input: get_current_caller(authorization="Bearer <a signed JWT>")
 # Sample output: TokenResult(user_id="cus_8812", role="customer", user_name="Sara Khan", language="en"), or a raised HTTPException(401)
-import datetime  # datetime = builds the wrong-secret token's own exp claim below
-import jwt  # jwt = PyJWT; builds the one wrong-secret token this file signs by hand
+import datetime  # datetime = builds the wrong-key token's own exp claim below
+import jwt  # jwt = PyJWT; builds the one wrong-key token this file signs by hand
 import pytest  # pytest = provides pytest.raises() for every rejection test below
+from cryptography.hazmat.primitives.asymmetric import rsa  # rsa = makes the wrong key for one test below
 from fastapi import HTTPException  # HTTPException = the one error type every rejection below must raise
 
 from app.api.auth import get_current_caller  # get_current_caller = the one dependency under test
-from app.core.config import Settings  # Settings = reads the fake JWT_SECRET, to prove a different secret is wrong
+from app.gateway.keys import current_keys  # current_keys = the throwaway key pair the app made at startup
 from app.gateway.token import TokenResult  # TokenResult = the shape get_current_caller returns on success
-from tests.conftest import build_valid_token  # build_valid_token = signs a test token with the fake JWT_SECRET
+from tests.conftest import build_valid_token  # build_valid_token = signs a test token with the test private key
 
 
 def _assert_unauthorized(authorization) -> None:
@@ -53,8 +54,8 @@ def test_expired_token_is_rejected() -> None:
 def test_wrong_signature_token_is_rejected() -> None:
     exp = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=5)  # exp = 5 minutes from now
     claims = {"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "exp": exp}  # claims = a valid-looking shape
-    assert Settings().jwt_secret.get_secret_value() != "a-completely-different-secret-value"  # the two secrets differ
-    token = jwt.encode(claims, "a-completely-different-secret-value", algorithm="HS256")  # signed with the wrong secret
+    other_private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)  # a key the app does not know
+    token = jwt.encode(claims, other_private_key, algorithm="RS256")  # signed with the wrong private key
     _assert_unauthorized(f"Bearer {token}")
 
 
@@ -65,12 +66,12 @@ def test_malformed_token_is_rejected() -> None:
 def test_token_with_no_name_is_rejected() -> None:
     exp = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=5)  # exp = 5 minutes from now
     claims = {"sub": "cus_8812", "role": "customer", "exp": exp}  # claims = no "name" claim at all
-    token = jwt.encode(claims, Settings().jwt_secret.get_secret_value(), algorithm="HS256")  # signed with the real test secret
+    token = jwt.encode(claims, current_keys().private_key, algorithm="RS256")  # signed with the right key
     _assert_unauthorized(f"Bearer {token}")
 
 
 def test_token_with_unsupported_language_is_rejected() -> None:
     exp = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=5)  # exp = 5 minutes from now
     claims = {"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "language": "fr", "exp": exp}  # language = "fr", not accepted
-    token = jwt.encode(claims, Settings().jwt_secret.get_secret_value(), algorithm="HS256")  # signed with the real test secret
+    token = jwt.encode(claims, current_keys().private_key, algorithm="RS256")  # signed with the right key
     _assert_unauthorized(f"Bearer {token}")

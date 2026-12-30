@@ -1,15 +1,16 @@
-import datetime  # datetime = builds the wrong-secret token's own exp claim, in test_wrong_signature_token_gives_401
+import datetime  # datetime = builds the wrong-key token's own exp claim, in test_wrong_signature_token_gives_401
 import logging  # logging = used to set caplog's capture level for the debug-log-gate tests below
 
-import jwt  # jwt = PyJWT; signs the one wrong-secret token this file builds by hand
+import jwt  # jwt = PyJWT; signs the one wrong-key token this file builds by hand
 import pytest  # pytest = provides the caplog and monkeypatch fixtures used in this file
+from cryptography.hazmat.primitives.asymmetric import rsa  # rsa = makes the wrong key for one test below
 from fastapi.testclient import TestClient  # TestClient = calls the app in-process, no server needed
 
 from app import services  # services = the package this file checks T011b's "no agent import" rule against
 from app.api import chat as chat_module  # chat_module = app.api.chat, patched below to capture run_chat's call
 from app.main import app  # app = the real FastAPI app, imported here to trigger the real startup
 from app.services import chat_service  # chat_service = where run_chat and _compiled_graph live
-from tests.conftest import build_valid_token  # build_valid_token = signs a test token with the fake JWT_SECRET
+from tests.conftest import build_valid_token, private_key_text  # build_valid_token = signs a test token; private_key_text = proves no leak
 
 client = TestClient(app)  # client = sends requests straight to app, e.g. client.post("/api/v1/chat", ...)
 
@@ -239,7 +240,20 @@ def test_expired_token_gives_401() -> None:
 def test_wrong_signature_token_gives_401() -> None:
     exp = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=5)  # exp = 5 minutes from now
     claims = {"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "exp": exp}  # claims = a valid-looking shape
-    token = jwt.encode(claims, "a-completely-different-secret-value", algorithm="HS256")  # signed with the wrong secret
+    other_private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)  # a key the app does not know
+    token = jwt.encode(claims, other_private_key, algorithm="RS256")  # signed with the wrong private key
+    response = client.post(
+        "/api/v1/chat",
+        json={"message": REFUND_MESSAGE},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    _assert_401(response)
+
+
+def test_hs256_token_gives_401() -> None:
+    exp = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=5)  # exp = 5 minutes from now
+    claims = {"sub": "cus_8812", "name": "Sara Khan", "role": "customer", "exp": exp}  # claims = complete and valid
+    token = jwt.encode(claims, "a-shared-secret-of-at-least-32-characters", algorithm="HS256")  # signed the old way
     response = client.post(
         "/api/v1/chat",
         json={"message": REFUND_MESSAGE},
@@ -327,8 +341,8 @@ def test_429_body_and_headers_never_contain_sensitive_values(caplog: pytest.LogC
     assert response.status_code == 429
     assert token not in response.text  # the caller's own token never appears in the response (spec FR-004)
     assert token not in caplog.text  # ...nor anywhere in the logs (spec SC-005)
-    assert "test-jwt-secret-at-least-32-characters-long" not in response.text  # the fake JWT_SECRET never appears
-    assert "test-jwt-secret-at-least-32-characters-long" not in caplog.text
+    assert private_key_text() not in response.text  # the private key never appears
+    assert private_key_text() not in caplog.text
     assert "cus_8812" not in response.text  # the caller's own user id never appears either (spec FR-004)
     assert "cus_8812" not in caplog.text
 

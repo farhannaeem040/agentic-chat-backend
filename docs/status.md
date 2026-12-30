@@ -2,27 +2,33 @@
 
 Rewritten at the end of every session. Keep it under one page. Link to the roadmap for progress, do not copy it here.
 
-**Last updated:** 2026-12-30 (after feature 4a: token tests and docs corrected)
+**Last updated:** 2026-12-30 (feature 4b)
 
 ## Where we are
-* Done: features 1a to 1e, 2a to 2c and 4a. Feature 3 is deferred. See `roadmap.md` for each one, and its folder in `specs/` for the details.
+* Done: features 1a to 1e, 2a to 2c, 4a and 4b. Feature 3 is deferred. See `roadmap.md` for each one, and its folder in `specs/` for the details.
 * `POST /api/v1/chat` needs a valid token, allows 20 requests a minute per user, and runs the whole graph. Ten of the 11 nodes are still empty, so every reply is `Not built yet`.
 * The token's user id, name, role and language reach `AgentState`. No node reads them yet.
 * The tables `threads`, `messages` and `runs` exist, but no code reads or writes rows yet.
-* All 116 tests pass offline (`uv run pytest` from `backend/`).
+* Tokens are signed with RS256. `prod` needs `JWT_PUBLIC_KEY`; `local` and `test` make a new key pair at every start (`app/gateway/keys.py`). `JWT_SECRET` is gone.
+* All 140 tests pass offline (`uv run pytest` from `backend/`).
 
 ## Last session
-* The older bad token tests had no `name` claim, so since 4a they were refused for that and proved nothing else. Each bad token now has exactly one fault. A new required claim must be added to all of them.
-* Feature numbers in `nodes/` and in the code comments now match the roadmap. The file names in `nodes/` did not change.
-* The README and the outdated comments were corrected.
+* Built feature 4b. `backend/scripts/make_token.py` makes a test token for the app running with `APP_ENV=local`. The README shows how.
+* A startup error about a missing setting used to show parts of the other settings' values. It no longer does.
+* One new package: `cryptography`, through `pyjwt[crypto]`.
+* Each bad token in the tests has exactly one fault. A new required claim must be added to all of them.
+
+## Not checked yet
+* 4b quickstart step 6: that a real Docker image builds with the new package and holds no `.local` folder. Docker was not running. A test does check that `.dockerignore` lists the folder.
 
 ## Known limits
+* A local restart makes a new key pair, so earlier test tokens stop working.
 * `api/ready.py` imports `db` directly. It is the one known exception in `test_layer_rules.py`, to be fixed in feature 5b.
 * The rate limit is kept in memory, so it resets on a restart and is not shared between processes.
 * When `localhost` resolves to both IPv6 and IPv4, `/readyz` can take about 4 seconds to report a stopped database. `POSTGRES_HOST=127.0.0.1` avoids it.
 
 ## Next step
-1. Start feature 4b (Sign tokens with RS256) with `/speckit-specify`.
+1. Decide the SQL Server question below, then start feature 4c (Connection per role and database check) with `/speckit-specify`.
 
 ## Open questions
 * Feature 4c connects to SQL Server (`CXI_PDM`, `CXI_SEM`), but the constitution names only PostgreSQL and `nodes/04-context-builder.md` does not describe 4c. Decide before 4c.

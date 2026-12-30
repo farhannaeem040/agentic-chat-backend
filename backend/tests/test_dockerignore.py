@@ -17,3 +17,8 @@ def test_dockerignore_excludes_dotenv():
     lines = DOCKERIGNORE_PATH.read_text(encoding="utf-8").splitlines()  # lines = e.g. [".env", ".env.*", ".venv", ...]
     stripped = [line.strip() for line in lines]  # stripped = each line with leading/trailing whitespace removed, e.g. ".env"
     assert ".env" in stripped  # ".env" must be exactly one of the lines, so the real secret file is always excluded
+
+
+def test_dockerignore_excludes_local_keys():
+    lines = DOCKERIGNORE_PATH.read_text(encoding="utf-8").splitlines()  # lines = e.g. [".env", ".env.*", ".local", ...]
+    assert ".local" in lines  # ".local" must be exactly one of the lines, so the local private key is never in the image

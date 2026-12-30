@@ -20,7 +20,7 @@
 #          many requests"} and a Retry-After header for a caller over their limit; FastAPI's own
 #          422 response for an invalid body (see ChatRequest's field rules below).
 # Sample input: POST /api/v1/chat
-#               Authorization: Bearer <a token signed with the project's JWT_SECRET>
+#               Authorization: Bearer <a token signed with the login service's private key>
 #               {"message": "I was charged twice for invoice INV-1043, please refund the extra payment."}
 # Sample output: {"reply": "Not built yet"}
 from fastapi import APIRouter, Depends  # APIRouter = a small group of routes; Depends = wires in the auth/rate checks

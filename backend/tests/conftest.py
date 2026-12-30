@@ -12,8 +12,7 @@ import tempfile  # tempfile = creates a fresh temporary folder for LOG_DIR, e.g.
 
 import jwt  # jwt = PyJWT; build_valid_token() signs test tokens the same way a real one would be signed
 import pytest  # pytest = provides the autouse fixture below
-
-from app.core.config import Settings  # Settings = reads the fake JWT_SECRET set below, for build_valid_token()
+from cryptography.hazmat.primitives import serialization  # serialization = turns a key into PEM text
 
 os.environ["POSTGRES_DB"] = "test_db"  # POSTGRES_DB = fake; no real database by this name needs to exist
 os.environ["POSTGRES_USER"] = "test_user"  # POSTGRES_USER = fake; never a real credential
@@ -21,7 +20,9 @@ os.environ["POSTGRES_PASSWORD"] = "test-password-not-real"  # POSTGRES_PASSWORD 
 os.environ["POSTGRES_PORT"] = "59999"  # POSTGRES_PORT = 59999, a port nothing listens on, so connecting always fails fast
 os.environ["APP_ENV"] = "test"  # APP_ENV = "test", one of the three values Settings accepts
 os.environ["LOG_DIR"] = tempfile.mkdtemp()  # LOG_DIR = a fresh temp folder; tests never touch the real logs/ folder
-os.environ["JWT_SECRET"] = "test-jwt-secret-at-least-32-characters-long"  # JWT_SECRET = a fake, 43-character secret; real tokens in test_gateway_token.py are signed with this same value, never a real one
+
+import app.main  # runs the real startup, so the "test" key pair exists before any test file builds a token
+from app.gateway.keys import current_keys  # current_keys = that key pair, for build_valid_token() below
 
 
 def build_valid_token(
@@ -41,8 +42,18 @@ def build_valid_token(
     claims = {"sub": sub, "role": role, "name": name, "exp": exp}  # claims = e.g. {"sub": "cus_8812", "role": "customer", "name": "Sara Khan", "exp": <future>}
     if language is not None:  # only add "language" when the caller asked for a specific value
         claims["language"] = language  # claims["language"] = e.g. "ar"
-    secret = Settings().jwt_secret.get_secret_value()  # secret = read fresh from Settings(), never a repeated literal
-    return jwt.encode(claims, secret, algorithm="HS256")  # returns a signed JWT string, e.g. "eyJhbGciOi..."
+    private_key = current_keys().private_key  # private_key = the throwaway key made at startup, never stored in the repo
+    return jwt.encode(claims, private_key, algorithm="RS256")  # returns a signed JWT string, e.g. "eyJhbGciOi..."
+
+
+def private_key_text() -> str:
+    # returns one line from the middle of the test private key, e.g. 64 random looking characters, so a
+    # test can prove the key never leaks, not even with its line breaks changed
+    key_bytes = current_keys().private_key.private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
+    )
+    lines = key_bytes.decode().splitlines()  # lines = e.g. ["-----BEGIN PRIVATE KEY-----", "MIIE...", ...]
+    return lines[len(lines) // 2]
 
 
 @pytest.fixture(autouse=True)

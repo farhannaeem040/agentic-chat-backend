@@ -11,7 +11,7 @@
 # Returns: get_current_caller() returns a TokenResult (user_id, role, user_name, language) on
 #          success, or raises HTTPException(401). enforce_rate_limit() returns that same
 #          TokenResult unchanged on success, or raises HTTPException(429).
-# Sample input: authorization = "Bearer <a JWT signed with the project's JWT_SECRET>"
+# Sample input: authorization = "Bearer <a JWT signed with the login service's private key>"
 # Sample output: TokenResult(user_id="cus_8812", role="customer", user_name="Sara Khan", language="ar")
 from fastapi import Depends, Header, HTTPException  # Depends = wires enforce_rate_limit onto get_current_caller
 

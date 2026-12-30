@@ -17,9 +17,9 @@ You need Python 3.12 or newer and [uv](https://docs.astral.sh/uv/) installed.
    ```
    copy .env.example .env
    ```
-   Then fill in the two empty values, `POSTGRES_PASSWORD` and `JWT_SECRET`. The comments in the file
-   explain each setting. The app does not start if `APP_ENV`, `POSTGRES_DB`, `POSTGRES_USER`,
-   `POSTGRES_PASSWORD` or `JWT_SECRET` is missing.
+   Then fill in `POSTGRES_PASSWORD`. The comments in the file explain each setting. The app does not
+   start if `APP_ENV`, `POSTGRES_DB`, `POSTGRES_USER` or `POSTGRES_PASSWORD` is missing. When `APP_ENV`
+   is `prod` it also needs `JWT_PUBLIC_KEY`, the login service's public key.
 4. Start the app:
    ```
    uv run uvicorn app.main:app --reload
@@ -163,5 +163,17 @@ chat message text.
 `POST /api/v1/chat` takes `{"message": "..."}` and needs an `Authorization: Bearer <token>` header.
 The token carries the user id, name, role and optional language. Each user may make 20 requests a
 minute (`RATE_LIMIT_PER_MINUTE`). For now every reply is `{"reply": "Not built yet"}`, because the
-graph's nodes are still empty. To make a test token and call the route, see
-`specs/016-feature-read-name/quickstart.md`. What comes next is in `docs/roadmap.md`.
+graph's nodes are still empty. What comes next is in `docs/roadmap.md`.
+
+Tokens are signed with RS256. To call the route by hand, start the app with `APP_ENV=local`, then run
+this in a second terminal, from the `backend` folder:
+
+```powershell
+$token = uv run python scripts/make_token.py
+$body = '{"message": "I was charged twice for invoice INV-1043, please refund the extra payment."}'
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/chat -Method Post -ContentType application/json -Headers @{Authorization = "Bearer $token"} -Body $body
+```
+
+The token lasts 60 minutes, or until the app restarts, because a local start makes a new key pair. The
+script also takes `--user-id`, `--name`, `--role` and `--language`. It works for the app started with
+`uv run`, not for the app inside Docker.
