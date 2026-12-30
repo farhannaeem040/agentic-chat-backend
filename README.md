@@ -38,6 +38,31 @@ From the `backend` folder:
 uv run pytest
 ```
 
+## Connect to the CXI databases
+
+The app reads two databases on SQL Server, `CXI_PDM` and `CXI_SEM`. Each role in the login token has its
+own read only login, and the rights of that login decide what the role can see. The app starts without
+these settings. Nothing in the chat uses them yet.
+
+1. Create the logins once in SQL Server. For your own computer, run
+   `backend/scripts/create_cxi_test_logins.sql`.
+2. Fill in the settings in `backend/.env`, without a database name:
+   ```
+   ADMIN_DB_URL=mssql+pymssql://LOGIN:PASSWORD@HOST:1433
+   USER_DB_URL=mssql+pymssql://LOGIN:PASSWORD@HOST:1433
+   ```
+   Write these characters in the password as codes: `%` as `%25`, `@` as `%40`, `:` as `%3A`, `/` as `%2F`,
+   `#` as `%23`, `?` as `%3F`, `$` as `%24`. An uncoded `%` can change the password without an error.
+3. Check one role, from the `backend` folder:
+   ```
+   uv run python -m scripts.check_cxi admin
+   ```
+   Both databases should say `answered`.
+
+To add a role, for example `monitor`: create its read only login in SQL Server, add `MONITOR_DB_URL` to
+`.env` with its value and to `.env.example` without one, and restart the app. The name is the role in
+capital letters, then `_DB_URL`. No code changes.
+
 ## Database migrations
 
 You need Docker running and the packages installed (`uv sync`).

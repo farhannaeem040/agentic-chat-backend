@@ -9,6 +9,7 @@
 import datetime  # datetime = builds a token's "exp" claim for build_valid_token() below
 import os  # os = used to set env vars before any test module imports app.main
 import tempfile  # tempfile = creates a fresh temporary folder for LOG_DIR, e.g. "C:\\...\\Temp\\tmpabcdefg"
+from pathlib import Path  # Path = the type of pytest's own tmp_path folder
 
 import jwt  # jwt = PyJWT; build_valid_token() signs test tokens the same way a real one would be signed
 import pytest  # pytest = provides the autouse fixture below
@@ -22,6 +23,7 @@ os.environ["APP_ENV"] = "test"  # APP_ENV = "test", one of the three values Sett
 os.environ["LOG_DIR"] = tempfile.mkdtemp()  # LOG_DIR = a fresh temp folder; tests never touch the real logs/ folder
 
 import app.main  # runs the real startup, so the "test" key pair exists before any test file builds a token
+from app.db import cxi  # cxi = the CXI connections; the fixture at the end keeps tests away from real ones
 from app.gateway.keys import current_keys  # current_keys = that key pair, for build_valid_token() below
 
 
@@ -67,3 +69,13 @@ def reset_rate_limiter():
     # fail with 429 for a reason that has nothing to do with what any one test actually checks.
     limiter._requests.clear()  # clears every caller's recorded requests, e.g. {} before this test runs
     yield  # the test itself runs here; nothing needs to happen afterward
+
+
+@pytest.fixture(autouse=True)
+def no_real_cxi_settings(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    # autouse=True = runs before every test, so no test can read a real CXI login from backend/.env or
+    # from this computer's environment (feature 4c, FR-015). A test sets the values it needs itself.
+    monkeypatch.setattr(cxi, "ENV_FILE", str(tmp_path / "no-such-file.env"))  # this file does not exist
+    for name in list(os.environ):  # name = e.g. "PATH" or "ADMIN_DB_URL"; list() = a copy, because names are removed
+        if name.endswith("_DB_URL"):
+            monkeypatch.delenv(name)  # put back by pytest after the test
