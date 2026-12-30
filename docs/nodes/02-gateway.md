@@ -28,6 +28,5 @@ Valid token, expired token, wrong signature, no token, no name, an unsupported l
 * 2c: Rate limit. GW-3.
 * 4a: Read name, role and language from the token. GW-1 extended with `name` (required) and `language` (optional, defaults to `en`).
 * 4b: Sign tokens with RS256. GW-1 changed from a shared secret to a key pair. In `local`, `backend/scripts/make_token.py` makes a test token.
-* 4b2: Use the new example (`usr_1001`, role `admin`) in the code and tests. No change in behavior.
 * 4c: Connection per role. See `17-query-data.md`.
 * GW-4 stays in feature 16.

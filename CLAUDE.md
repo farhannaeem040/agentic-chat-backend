@@ -63,4 +63,4 @@ Layers: `api` calls `services` and `gateway`, `services` calls `agent`, which us
 * Confirm with the user before introducing a different language or datastore.
 
 ## The example used everywhere
-A user asks: "Which regions had the highest decline rate in July 2026? Show me a chart." User `usr_1001`, role `admin`, tool `query_data`. The full case is in `docs/examples/decline_rate_by_region.md`. Every test and prompt example uses this case. Code and tests written before feature 4b2 still use the old refund case.
+A user asks: "Which regions had the highest decline rate in July 2026? Show me a chart." User `usr_1001`, role `admin`, tool `query_data`. The full case is in `docs/examples/decline_rate_by_region.md`. Every test and prompt example uses this case. Older code and tests still use a refund case. Change them to this one when a feature edits those files.

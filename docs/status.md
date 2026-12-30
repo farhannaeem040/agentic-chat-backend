@@ -25,8 +25,8 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
 * When `localhost` resolves to both IPv6 and IPv4, `/readyz` can take about 4 seconds to report a stopped database. `POSTGRES_HOST=127.0.0.1` avoids it.
 
 ## Next step
-1. Feature 4b2 (New example in the code). The code and tests still use the refund example.
-2. Decide the region question below, then feature 4c (Connection per role and database check).
+1. Decide the region question below, then feature 4c (Connection per role and database check).
+* Older code and tests still use the refund example. Change them when a feature edits those files. `make_token.py` still makes role `customer` by default, so use `--role admin` from 4c on.
 
 ## Open questions
 * Should a role also be limited to some regions? Decide before 4c.
