@@ -188,12 +188,13 @@ from `backend/.env`. No test may write the real key file, `backend/.local/jwt_pr
   well, allow `RS512` as well, skip the signature check, skip the RSA type check, skip the 2048 bit check, write the key file in
   `test` too, and put the key text in the warning.
   **Check**: each change makes at least one test fail. The project's own files are untouched.
-- [ ] T017 Run the whole suite, then walk through every step of
+- [X] T017 Run the whole suite, then walk through every step of
   `specs/017-rs256-tokens/quickstart.md` and record what was seen. Step 6 needs Docker; if Docker is not
   running, say so and do not count it as done.
   **Check**: `uv run pytest` passes and each step matches its expected result.
-  **Seen on 2026-12-30**: steps 1 to 5 and 7 match. Step 6 is not done, because Docker was not running.
-  This task stays open until it is.
+  **Seen on 2026-12-30**: all seven steps match. For step 6, the image builds, holds no `.local`, `.pem` or
+  `.env` file although the real key file existed on the computer, starts in `test`, and refuses to start
+  in `prod` without a key.
 - [X] T018 Update `docs/roadmap.md` (row 4b to done) and rewrite `docs/status.md`, keeping it under one
   page: what 4b changed, the new test count, any quickstart step not done, and 4c as the next step with
   its open question.

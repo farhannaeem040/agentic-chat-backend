@@ -15,11 +15,8 @@ Rewritten at the end of every session. Keep it under one page. Link to the roadm
 ## Last session
 * Built feature 4b. `backend/scripts/make_token.py` makes a test token for the app running with `APP_ENV=local`. The README shows how.
 * A startup error about a missing setting used to show parts of the other settings' values. It no longer does.
-* One new package: `cryptography`, through `pyjwt[crypto]`.
+* One new package: `cryptography`, through `pyjwt[crypto]`. The Docker image builds with it and holds no private key.
 * Each bad token in the tests has exactly one fault. A new required claim must be added to all of them.
-
-## Not checked yet
-* 4b quickstart step 6: that a real Docker image builds with the new package and holds no `.local` folder. Docker was not running. A test does check that `.dockerignore` lists the folder.
 
 ## Known limits
 * A local restart makes a new key pair, so earlier test tokens stop working.
